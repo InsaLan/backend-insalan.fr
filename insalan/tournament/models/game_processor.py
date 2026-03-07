@@ -520,7 +520,7 @@ class LeagueOfLegendsGameProcessor(GameProcessor):
         if (
             (
                 (match.play_all and len(postgame_codes) >= len(pregame_codes)) \
-                or len(postgame_codes) >= ceil(len(pregame_codes) / 2)
+                or (not match.play_all and len(postgame_codes) >= ceil(len(pregame_codes) / 2))
             ) \
             and match.status == MatchStatus.ONGOING
         ):
