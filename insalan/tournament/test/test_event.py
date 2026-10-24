@@ -1,6 +1,6 @@
 """Tournament Event Module Tests"""
 
-from datetime import date
+from datetime import date, timedelta
 from io import BytesIO
 
 from django.utils import timezone
@@ -8,6 +8,9 @@ from django.db.utils import IntegrityError
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TransactionTestCase
+from ..apps import check_ongoing_events
+
+from insalan.user.models import User
 
 from rest_framework.test import APITestCase
 
@@ -327,26 +330,127 @@ class EventDerefAndGroupingEndpoints(APITestCase):
         }
         self.assertEqual(request.data, model)
 
-    def test_refresh_ongoing_events(self) -> None:
-        """Test the apps.check_ongoing_events function"""
-        raise NotImplementedError()
+    def test_create_event(self) -> None:
+        """Create an event through the API endpoint"""
+        data = {
+            "name": "Created event",
+            "date_start": timezone.now().strftime("%Y-%m-%d"),
+            "date_end": timezone.now().strftime("%Y-%m-%d")
+        }
+        #check permission
+        self.assertEqual(
+            self.client.post("/v1/tournament/event/").status_code, 403)
+
+        self.client.force_login(user=User.objects.create(
+            username="admin", email="admin@example.com", is_staff=True
+        ))
+
+        request = self.client.post("/v1/tournament/event/", data)
+        self.assertEqual(request.status_code, 201)
+        Event.objects.get(name="Created event")
 
     def test_delete_event(self) -> None:
         """Delete an event through the API endpoint"""
         # delete /tournament/event/{id}
-        raise NotImplementedError()
+        event = Event.objects.create(
+            name="Deleted Event", date_start=timezone.now(), date_end=timezone.now()
+        )
+
+        #check permission
+        self.assertEqual(
+            self.client.delete(f"/v1/tournament/event/{event.pk}/").status_code, 403)
+
+        self.client.force_login(user=User.objects.create(
+            username="admin", email="admin@example.com", is_staff=True
+        ))
+
+        request = self.client.delete(f"/v1/tournament/event/{event.pk}/")
+        self.assertEqual(request.status_code, 204)
+        self.assertRaises(Event.DoesNotExist, Event.objects.get, name="Deleted Event")
 
     def test_put_event(self) -> None:
         """Call a PUT request to an event"""
         # put /tournament/event/{id}
-        raise NotImplementedError()
+        current_date = timezone.now()
+        event = Event.objects.create(
+            name="Test Event",
+            date_start= (current_date - timedelta(days=1)).strftime("%Y-%m-%d"),
+            date_end= (current_date - timedelta(days=1)).strftime("%Y-%m-%d"),
+            description="Unchanged description",
+            ongoing=False
+        )
+        data = {
+            "name": "Modified Event",
+            "date_start": current_date.strftime("%Y-%m-%d"),
+            "date_end": current_date.strftime("%Y-%m-%d"),
+            "description": "New description",
+            "ongoing": True
+        }
+
+        #check permission
+        self.assertEqual(
+            self.client.put(f"/v1/tournament/event/{event.pk}/", data).status_code, 403)
+
+        self.client.force_login(user=User.objects.create(
+            username="admin", email="admin@example.com", is_staff=True
+        ))
+        request = self.client.put(f"/v1/tournament/event/{event.pk}/", data)
+        self.assertEqual(request.status_code, 200)
+        event.refresh_from_db()
+        self.assertEqual(event.name, "Modified Event")
+        self.assertEqual(event.description, "New description")
+        self.assertTrue(event.ongoing)
 
     def test_patch_event(self) -> None:
         """Call a PATCH request to an event"""
         # patch /tournament/event/{id}
-        raise NotImplementedError()
+        event = Event.objects.create(
+            name="Test Event",
+            date_start=timezone.now(),
+            date_end=timezone.now(),
+            description="Unchanged description",
+            ongoing=True
+        )
+        data = {
+            "name": "Modified Event",
+        }
 
-    def test_change_event_not_admin(self) -> None:
-        """Try to change an event while not logged in as admin"""
-        # put patch and delete /tournament/event/{id}
-        raise NotImplementedError()
+        #check permission
+        self.assertEqual(
+            self.client.patch(f"/v1/tournament/event/{event.pk}/", data).status_code, 403)
+
+        self.client.force_login(user=User.objects.create(
+            username="admin", email="admin@example.com", is_staff=True
+        ))
+        request = self.client.patch(f"/v1/tournament/event/{event.pk}/", data)
+        self.assertEqual(request.status_code, 200)
+        event.refresh_from_db()
+        self.assertEqual(event.name, "Modified Event")
+        self.assertEqual(event.description, "Unchanged description")
+
+class EventRefreshTestCase(TransactionTestCase):
+    """Test endpoints for dereferencing/fetching grouped events"""
+
+    def test_refresh_ongoing_events(self) -> None:
+        """Test the apps.check_ongoing_events function"""
+        event_one = Event.objects.create(
+            name="Current event",
+            date_start=timezone.now(),
+            date_end=timezone.now(),
+            description="",
+            ongoing=True,
+        )
+        event_two = Event.objects.create(
+            name="Old event",
+            date_start=timezone.now().date() - timedelta(weeks=1),
+            date_end=timezone.now().date() - timedelta(weeks=1),
+            description="",
+            ongoing=True,
+        )
+        self.assertTrue(event_one.ongoing)
+        self.assertTrue(event_two.ongoing)
+        check_ongoing_events()
+        event_one.refresh_from_db()
+        event_two.refresh_from_db()
+        self.assertTrue(event_one.ongoing)
+        self.assertFalse(event_two.ongoing)
