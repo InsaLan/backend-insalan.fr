@@ -171,8 +171,8 @@ class TournamentFullDerefEndpoint(APITestCase):
         )
         game = Game.objects.create(name="Test Game")
         EventTournament.objects.create(
-            name="Tourney 1", 
-            game=game, event=event, 
+            name="Tourney 1",
+            game=game, event=event,
             max_team_thresholds=[8,16,32],
             is_announced=True
         )
@@ -195,8 +195,8 @@ class TournamentFullDerefEndpoint(APITestCase):
         game = Game.objects.get(name="Test Game")
         event = Event.objects.get(name="Test Event")
         tournament = EventTournament.objects.create(
-            name="Test tournament", 
-            game=game, 
+            name="Test tournament",
+            game=game,
             event=event,
             is_announced=True
         )
@@ -221,8 +221,6 @@ class TournamentFullDerefEndpoint(APITestCase):
         admin = User.objects.get(username="admin")
         game = Game.objects.get(name="Test Game")
         event = Event.objects.get(name="Test Event")
-        game.save()
-        event.save()
         data = {
             "name": "Created tournament",
             "game": game.id,
@@ -246,8 +244,6 @@ class TournamentFullDerefEndpoint(APITestCase):
         game = Game.objects.get(name="Test Game")
         event = Event.objects.get(name="Test Event")
         tournament = EventTournament.objects.create(name="Test Tournament", event=event, game=game)
-        game.save()
-        event.save()
         data = {
             "name": "Modified tournament",
         }
@@ -329,18 +325,6 @@ class TournamentFullDerefEndpoint(APITestCase):
     def test_tournament_details(self) -> None:
         """Test a simple example"""
         # get /v1/tournament/tournament/{id}/
-        uobj_one = User.objects.create(
-            username="test_user_one", email="one@example.com"
-        )
-        uobj_two = User.objects.create(
-            username="test_user_two", email="two@example.com"
-        )
-        uobj_three = User.objects.create(
-            username="test_user_three", email="three@example.com"
-        )
-        uobj_four = User.objects.create(
-            username="test_user_four", email="four@example.com"
-        )
 
         game_obj = Game.objects.create(name="Test Game", short_name="TFG")
 
@@ -384,6 +368,9 @@ class TournamentFullDerefEndpoint(APITestCase):
             f"/v1/tournament/tournament/{tourneyobj_one.id}/", format="json"
         )
         self.assertEqual(request.status_code, 200)
+        assert tourneyobj_one.manager_online_product is not None
+        assert tourneyobj_one.player_online_product is not None
+        assert tourneyobj_one.substitute_online_product is not None
         model = {
             "id": tourneyobj_one.id,
             "event": evobj.id,

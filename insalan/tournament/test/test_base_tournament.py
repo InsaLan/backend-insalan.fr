@@ -22,6 +22,7 @@ from insalan.tournament.models import (
     Event,
     Game,
     PrivateTournament,
+    PaymentStatus,
 )
 from insalan.user.models import User
 
@@ -351,28 +352,150 @@ class BaseTournamentTestCase(TestCase):
         Verify the number of eligible and validated teams
         """
         # use get_teams_ready_for_validation and get_validated_teams
-        raise NotImplementedError()
+        game = Game.objects.get(name="Test Game One")
+        tournament = PrivateTournament.objects.create(
+            name="Tourney 1", game=game, max_team_thresholds=[1, 2], running=True
+        )
+        event = Event.objects.create(
+            name="Test Event",
+            description="This is a test",
+            date_start=date(2026,12,1),
+            date_end=date(2026,12,2),
+            ongoing=False,
+        )
+
+        user_one = User.objects.create_user(
+            username="user_test_one", email="user_test_one@example.com"
+        )
+        user_two = User.objects.create_user(
+            username="user_test_two", email="user_test_two@example.com"
+        )
+        team_one = Team.objects.create(name = "Team 1", tournament=tournament)
+        Player.objects.create(user=user_one, team=team_one)
+        team_two = Team.objects.create(name = "Team 2", tournament=tournament)
+        Player.objects.create(user=user_two, team=team_two)
+
+        self.assertTrue(team_one.validated)
+        self.assertFalse(team_two.validated)
+        self.assertEqual(tournament.get_validated_teams(), 1)
+        self.assertEqual(tournament.get_teams_ready_for_validation(), 1)
+        team_one.validated=False
+        team_one.save()
+
+        self.assertFalse(team_one.validated)
+        self.assertFalse(team_two.validated)
+        self.assertEqual(tournament.get_validated_teams(), 0)
+        self.assertEqual(tournament.get_teams_ready_for_validation(), 2)
+        self.assertEqual(tournament.validate_eligible_teams(), 1)
+
+        self.assertEqual(tournament.get_validated_teams(), 1)
+        self.assertEqual(tournament.get_teams_ready_for_validation(), 1)
+
+        #test validation for event tournament
+        tournament = EventTournament.objects.create(
+            name="Event Tournament", game=game, event=event, max_team_thresholds=[1, 2]
+        )
+
+        team_one = Team.objects.create(name = "Team 1", tournament=tournament)
+        Player.objects.create(user=user_one, team=team_one, payment_status=PaymentStatus.PAID)
+        team_two = Team.objects.create(name = "Team 2", tournament=tournament)
+        Player.objects.create(user=user_two, team=team_two, payment_status=PaymentStatus.PAID)
+
+        self.assertTrue(team_one.validated)
+        self.assertFalse(team_two.validated)
+        self.assertEqual(tournament.get_validated_teams(), 1)
+        self.assertEqual(tournament.get_teams_ready_for_validation(), 1)
+        team_one.validated=False
+        team_one.save()
+
+        self.assertFalse(team_one.validated)
+        self.assertFalse(team_two.validated)
+        self.assertEqual(tournament.get_validated_teams(), 0)
+        self.assertEqual(tournament.get_teams_ready_for_validation(), 2)
+        self.assertEqual(tournament.validate_eligible_teams(), 1)
+
+        self.assertEqual(tournament.get_validated_teams(), 1)
+        self.assertEqual(tournament.get_teams_ready_for_validation(), 1)
 
     def test_update_treshold(self) -> None:
         """
         Check that teams are updated when a new treshold is reached and set in a tournament
         """
         # use try_expand_treshold and can_expand_treshold
-        raise NotImplementedError()
+        game = Game.objects.get(name="Test Game One")
+        tournament = PrivateTournament.objects.create(
+            name="Tourney 1", game=game, max_team_thresholds=[1, 3, 4], running=True
+        )
 
-    def test_update_treshold_not_enough_teams(self) -> None:
-        """
-        try to update treshold when there aren't enough teams
-        """
-        # use try_expand_treshold and can_expand_treshold
-        raise NotImplementedError()
+        user_one = User.objects.create_user(
+            username="user_test_one", email="user_test_one@example.com"
+        )
+        user_two = User.objects.create_user(
+            username="user_test_two", email="user_test_two@example.com"
+        )
+        user_three = User.objects.create_user(
+            username="user_test_three", email="user_test_three@example.com"
+        )
+        user_four = User.objects.create_user(
+            username="user_test_four", email="user_test_four@example.com"
+        )
+
+        team_one = Team.objects.create(name = "Team 1", tournament=tournament)
+        Player.objects.create(user=user_one, team=team_one)
+        team_two = Team.objects.create(name = "Team 2", tournament=tournament)
+        Player.objects.create(user=user_two, team=team_two)
+        self.assertFalse(tournament.can_expand_threshold())
+        self.assertFalse(tournament.try_expand_threshold())
+        team_three = Team.objects.create(name = "Team 3", tournament=tournament)
+        Player.objects.create(user=user_three, team=team_three)
+
+        self.assertTrue(team_one.validated)
+        self.assertFalse(team_two.validated)
+        self.assertFalse(team_three.validated)
+        self.assertTrue(tournament.can_expand_threshold())
+
+        team_four = Team.objects.create(name = "Team 4", tournament=tournament)
+        Player.objects.create(user=user_four, team=team_four)
+
+        self.assertTrue(tournament.try_expand_threshold())
+        self.assertEqual(tournament.current_threshold_index, 2)
+        team_one.refresh_from_db()
+        team_two.refresh_from_db()
+        team_three.refresh_from_db()
+        team_four.refresh_from_db()
+        self.assertTrue(team_one.validated)
+        self.assertTrue(team_two.validated)
+        self.assertTrue(team_three.validated)
+        self.assertTrue(team_four.validated)
 
     def test_add_team_full_tournament(self) -> None:
         """
         try to get next treshold and add a new team on a full tournament
         """
         # use can_expand_treshold
-        raise NotImplementedError()
+        game = Game.objects.get(name="Test Game One")
+        tournament = PrivateTournament.objects.create(
+            name="Tourney 1", game=game, max_team_thresholds=[1], running=True
+        )
+        user_one = User.objects.create_user(
+            username="user_test_one", email="user_test_one@example.com"
+        )
+        user_two = User.objects.create_user(
+            username="user_test_two", email="user_test_two@example.com"
+        )
+
+        team_one = Team.objects.create(
+            name = "Team 1", tournament=tournament, validated=False
+        )
+        Player.objects.create(user=user_one, team=team_one)
+        team_two = Team.objects.create(
+            name = "Team 2", tournament=tournament, validated=False
+        )
+        self.assertTrue(team_one.validated)
+        self.assertFalse(team_two.validated)
+        Player.objects.create(user=user_two, team=team_two)
+        self.assertFalse(tournament.can_expand_threshold())
+        self.assertFalse(tournament.try_expand_threshold())
 
 class TournamentMeTests(APITestCase):
     """
