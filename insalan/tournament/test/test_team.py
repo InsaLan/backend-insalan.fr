@@ -1,4 +1,5 @@
 """Tournament Team Module Tests"""
+from typing import Dict
 
 from datetime import date
 from django.db.utils import IntegrityError
@@ -13,6 +14,7 @@ from insalan.tournament.models import (
     Substitute,
     Team,
     EventTournament,
+    PrivateTournament,
     Event,
     Game,
     SeatSlot,
@@ -209,9 +211,6 @@ class TeamTestCase(TestCase):
 
 class TournamentTeamEndpoints(TestCase):
     """Tournament Registration Endpoint Test Class"""
-
-    # TODO Test all endpoints
-
     def setUp(self) -> None:
         """Setup method for Tournament Registrations Unit Tests"""
 
@@ -226,19 +225,33 @@ class TournamentTeamEndpoints(TestCase):
             max_team_thresholds = [16, 32, 64],
             is_announced=True
         )
+        trnm_private = PrivateTournament.objects.create(
+            name="Private Tournament",
+            game=game,
+            password="private password",
+            running=True,
+            rewards=""
+        )
+
         Team.objects.create(
             name="La Team Test",
             tournament=trnm,
             password=make_password("password"),
         )
+        Team.objects.create(
+            name="La Team Private",
+            tournament=trnm_private,
+            password=make_password("other password"),
+        )
 
-        # user_one = User.objects.create_user(
-        #     username="testplayer",
-        #     email="player.user.test@insalan.fr",
-        #     password="^ThisIsAnAdminPassword42$",
-        #     first_name="Iam",
-        #     last_name="Staff",
-        # )
+        User.objects.create_user(
+            username="admin",
+            email="player.user.test@insalan.fr",
+            password="^ThisIsAnAdminPassword42$",
+            is_staff=True,
+            first_name="Iam",
+            last_name="Staff",
+        )
 
         User.objects.create_user(
             username="invalidemail",
@@ -259,7 +272,59 @@ class TournamentTeamEndpoints(TestCase):
         # Player.objects.create(team=team_one, user=another_player)
         # Manager.objects.create(team=team_one, user=random_player)
 
-    def test_can_create_a_team_with_player(self) -> None:
+    def test_get_teams_list(self) -> None:
+        """Check the team list API"""
+        team = Team.objects.get(name="La Team Test")
+        team_prv = Team.objects.get(name="La Team Private")
+        user = User.objects.get(username="validemail")
+        player = Player.objects.create(team=team, user=user)
+        request_data = self.client.get("/v1/tournament/team/").json()
+        self.assertEqual(request_data["count"], 2)
+        self.assertEqual(request_data["results"][0]["id"], team.pk)
+        self.assertEqual(request_data["results"][0]["name"], team.name)
+        self.assertNotIn("password", request_data["results"][0])
+        self.assertEqual(request_data["results"][0]["players"], [player.pk])
+        self.assertEqual(request_data["results"][0]["seed"], 0)
+        self.assertEqual(request_data["results"][1]["id"], team_prv.pk)
+        self.assertEqual(request_data["results"][1]["name"], team_prv.name)
+
+    def test_get_teams_detail(self) -> None:
+        """Check the team details API"""
+        team = Team.objects.get(name="La Team Test")
+        user = User.objects.get(username="validemail")
+        player = Player.objects.create(name_in_game="woohoo", team=team, user=user)
+        seat_one = Seat.objects.create(
+            event=team.tournament.event,
+            x=1,
+            y=1,
+        )
+        seat_one.save()
+
+        seat_two = Seat.objects.create(
+            event=team.tournament.event,
+            x=2,
+            y=1,
+        )
+        seat_two.save()
+
+        seatslot = SeatSlot.objects.create(tournament=team.tournament)
+        seatslot.seats.set([seat_one, seat_two])
+        seatslot.save()
+        team.seat_slot = seatslot
+        team.save()
+
+        request_data = self.client.get(f"/v1/tournament/team/{team.pk}/").json()
+        self.assertEqual(request_data["id"], team.pk)
+        self.assertEqual(request_data["name"], team.name)
+        self.assertEqual(request_data["players"], [player.pk])
+        self.assertEqual(request_data["captain"], player.pk)
+        self.assertEqual(request_data["validated"], False)
+        self.assertEqual(request_data["seed"], 0)
+        self.assertEqual(request_data["seat_slot"], seatslot.pk)
+        self.assertNotIn("players_names_in_game", request_data)
+        self.assertNotIn("password", request_data)
+
+    def test_can_create_team_with_player(self) -> None:
         """Try to create a team with a player"""
         user: User = User.objects.get(username="validemail")
         self.client.force_login(user=user)
@@ -293,7 +358,7 @@ class TournamentTeamEndpoints(TestCase):
         self.assertEqual(player.get_team(), team)
         self.assertEqual(player.get_name_in_game(), "pseudo")
 
-    def test_can_create_a_team_with_manager(self) -> None:
+    def test_can_create_team_with_manager(self) -> None:
         """Try to create a team with a manager"""
         user: User = User.objects.get(username="validemail")
         self.client.force_login(user=user)
@@ -323,7 +388,7 @@ class TournamentTeamEndpoints(TestCase):
         self.assertEqual(manager.as_user(), user)
         self.assertEqual(manager.get_team(), team)
 
-    def test_can_create_a_team_with_substitute(self) -> None:
+    def test_can_create_team_with_substitute(self) -> None:
         """Try to create a team with a substitute"""
         user: User = User.objects.get(username="validemail")
         self.client.force_login(user=user)
@@ -377,7 +442,7 @@ class TournamentTeamEndpoints(TestCase):
 
         self.assertEqual(request.status_code, 201)
 
-    def test_cant_create_a_team_with_no_valid_email(self) -> None:
+    def test_cant_create_team_with_no_valid_email(self) -> None:
         """Try to create a team with email not validated"""
         user: User = User.objects.get(username="invalidemail")
         self.client.force_login(user=user)
@@ -396,6 +461,32 @@ class TournamentTeamEndpoints(TestCase):
         )
 
         self.assertEqual(request.status_code, 403)
+
+    def test_multiple_teams_same_name(self) -> None:
+        """Try to create a team with an already used name"""
+        event = Event.objects.get(name="InsaLan Test")
+        trnm = event.get_tournaments()[0]
+        player = User.objects.get(username="validemail")
+
+        Team.objects.create(
+            name="Equipe dupliquee",
+            tournament=trnm,
+            password=make_password("password"),
+        )
+
+        data = {
+            "name": "Equipe dupliquee",
+            "tournament": trnm.pk,
+            "password": make_password("other password")
+        }
+
+        #check permission
+        self.assertEqual(self.client.post("/v1/tournament/team/", data).status_code, 403)
+
+        self.client.force_login(user=player)
+        request = self.client.post("/v1/tournament/team/", data)
+        self.assertEqual(request.status_code, 400)
+        self.assertIn("name", request.json())
 
     def test_can_patch_team_captain(self) -> None:
         """Test that we can patch a team"""
@@ -707,9 +798,11 @@ class TournamentTeamEndpoints(TestCase):
             name="Nom d'équipe 1",
             tournament=trnm2,
             password=make_password("password"),
+            validated=True,
         )
 
-        Player.objects.create(team=team, user=user, name_in_game="pseudo")
+        team.captain = Player.objects.create(team=team, user=user, name_in_game="pseudo")
+        team.save()
 
         # invalid slot
         request = self.client.patch(
@@ -754,19 +847,41 @@ class TournamentTeamEndpoints(TestCase):
         )
         self.assertEqual(request.status_code, 400)
 
+    def test_patch_player(self) -> None:
+        """Test Changes to player in team"""
+        raise NotImplementedError()
 
+    def test_patch_manager(self) -> None:
+        """Test Changes to manager in team"""
+        raise NotImplementedError()
+
+    def test_patch_substitute(self) -> None:
+        """Test Changes to substitute in team"""
+        raise NotImplementedError()
 
     def test_can_join_a_team_with_a_valid_email(self) -> None:
         """Try to join an existing team with a valid email"""
         user: User = User.objects.get(username="validemail")
         self.client.force_login(user=user)
         team: Team = Team.objects.get(name="La Team Test")
+        team_prv: Team = Team.objects.get(name="La Team Private")
 
         request = self.client.post(
             "/v1/tournament/player/",
             {
                 "team": team.id,
                 "password": "password",
+                "name_in_game":"pseudo",
+            },
+            format="json",
+        )
+        self.assertEqual(request.status_code, 201)
+
+        request = self.client.post(
+            "/v1/tournament/player/",
+            {
+                "team": team_prv.id,
+                "password": "private password",
                 "name_in_game":"pseudo",
             },
             format="json",
@@ -797,7 +912,6 @@ class TournamentTeamEndpoints(TestCase):
             format="json",
         )
         self.assertEqual(request.status_code, 201)
-
 
     def test_cant_join_a_team_with_no_valid_email(self) -> None:
         """Try to join an existing team with no valid email"""
@@ -836,3 +950,207 @@ class TournamentTeamEndpoints(TestCase):
             format="json",
         )
         self.assertEqual(request.status_code, 403)
+
+    def test_cant_join_a_team_not_connected(self) -> None:
+        """Try to join a team without being authenticated"""
+        team: Team = Team.objects.get(name="La Team Test")
+        team_prv: Team = Team.objects.get(name="La Team Private")
+        data = {
+            "team": team.pk,
+            "password": "password",
+        }
+
+        request = self.client.post(
+            "/v1/tournament/manager/",
+            data,
+            format="json",
+        )
+        self.assertEqual(request.status_code, 403)
+
+        data["name_in_game"] = "pseudo"
+        request = self.client.post(
+            "/v1/tournament/player/",
+            data,
+            format="json",
+        )
+        self.assertEqual(request.status_code, 403)
+
+        request = self.client.post(
+            "/v1/tournament/substitute/",
+            data,
+            format="json",
+        )
+        self.assertEqual(request.status_code, 403)
+
+        data["team"] = team_prv.pk
+        data["password"] = "private password"
+        request = self.client.post(
+            "/v1/tournament/player/",
+            data,
+            format="json",
+        )
+        self.assertEqual(request.status_code, 403)
+
+    def test_cant_join_a_team_no_password(self) -> None:
+        """Try to join a team without the password for the team/private tournament"""
+        user: User = User.objects.get(username="validemail")
+        self.client.force_login(user=user)
+        team: Team = Team.objects.get(name="La Team Test")
+        team_prv: Team = Team.objects.get(name="La Team Private")
+        self.client.force_login(user=user)
+        data: Dict[str,object] = {
+            "team": team.pk, 
+        }
+
+        self.assertEqual(self.client.post(
+            "/v1/tournament/manager/",
+            data,
+            format="json",
+        ).status_code, 400)
+        data["name_in_game"] = "pseudo"
+
+        self.assertEqual(self.client.post(
+            "/v1/tournament/player/",
+            data,
+            format="json",
+        ).status_code, 400)
+
+        self.assertEqual(self.client.post(
+            "/v1/tournament/substitute/",
+            data,
+            format="json",
+        ).status_code, 400)
+
+        data["team"] = team_prv.pk
+        self.assertEqual(self.client.post(
+            "/v1/tournament/player/",
+            data,
+            format="json",
+        ).status_code, 400)
+
+    def test_cant_join_a_team_invalid_password(self) -> None:
+        """Try to join a team with invalid password"""
+        user: User = User.objects.get(username="validemail")
+        self.client.force_login(user=user)
+        team: Team = Team.objects.get(name="La Team Test")
+        team_prv: Team = Team.objects.get(name="La Team Private")
+        self.client.force_login(user=user)
+        data = {
+            "team": team.pk,
+            "password": "other password"
+        }
+
+        request = self.client.post(
+            "/v1/tournament/manager/",
+            data,
+            format="json",
+        )
+        self.assertEqual(request.status_code, 400)
+        data["name_in_game"] = "pseudo"
+
+        request = self.client.post(
+            "/v1/tournament/player/",
+            data,
+            format="json",
+        )
+        self.assertEqual(request.status_code, 400)
+        self.assertIn("password", request.json())
+
+        request = self.client.post(
+            "/v1/tournament/substitute/",
+            data,
+            format="json",
+        )
+        self.assertEqual(request.status_code, 400)
+        self.assertIn("password", request.json())
+
+        data["team"] = team_prv.pk
+        request = self.client.post(
+            "/v1/tournament/player/",
+            data,
+            format="json",
+        )
+        self.assertEqual(request.status_code, 400)
+        self.assertIn("password", request.json())
+
+    def test_delete_team(self) -> None:
+        """Test the delete method on team API"""
+        admin = User.objects.get(username="admin")
+        team = Team.objects.get(name="La Team Test")
+
+        #check permission
+        self.assertEqual(
+            self.client.delete(f"/v1/tournament/team/{team.pk}/").status_code, 403)
+
+        self.client.force_login(user=admin)
+        request = self.client.delete(f"/v1/tournament/team/{team.pk}/")
+        self.assertEqual(request.status_code, 204)
+        self.assertRaises(
+            Team.DoesNotExist, Team.objects.get, name="La Team Test"
+        )
+
+    def test_delete_user_registration_only_player(self) -> None:
+        """
+        Check that a team is deleted when its only user leaves
+        """
+        admin = User.objects.get(username="admin")
+        team = Team.objects.get(name="La Team Test")
+        player = Player.objects.create(name_in_game="Test Player", user=admin, team=team)
+
+        #check permission
+        self.assertEqual(
+            self.client.delete(f"/v1/tournament/player/{player.pk}/").status_code, 403)
+
+        self.client.force_login(user=admin)
+        request = self.client.delete(f"/v1/tournament/player/{player.pk}/")
+        self.assertEqual(request.status_code, 204)
+        self.assertRaises(
+            Team.DoesNotExist, Team.objects.get, name="La Team Test"
+        )
+        self.assertRaises(
+            Player.DoesNotExist, Player.objects.get, user=admin
+        )
+
+    def test_get_team_match(self) -> None:
+        """Check the matchs list API"""
+        user = User.objects.get(username="validemail")
+        team = Team.objects.get(name="La Team Test")
+
+        #check permission
+        self.assertEqual(
+            self.client.get(
+                f"/v1/tournament/team/{team.pk}/matchs"
+        ).status_code, 403)
+
+        self.client.force_login(user=user)
+        request_data = self.client.get(f"/v1/tournament/team/{team.pk}/matchs").json()
+        self.assertEqual(request_data, {
+            "id": team.pk,
+            "group_matchs": [],
+            "bracket_matchs": [],
+            "swiss_matchs": []
+        })
+        raise NotImplementedError("Missing a match to list there")
+
+    def test_patch_teams_seeding(self) -> None:
+        """Test the team seeding patch function API"""
+        admin = User.objects.get(username="admin")
+        team = Team.objects.get(name="La Team Test")
+
+        data = [{
+            "id": team.pk,
+            "seed": 2
+        }]
+        #check permission
+        self.assertEqual(
+            self.client.patch(
+                "/v1/tournament/team/seeding", data, content_type="application/json", format="json"
+        ).status_code, 403)
+
+        self.client.force_login(user=admin)
+        request = self.client.patch(
+            "/v1/tournament/team/seeding", data, content_type="application/json", format="json"
+        )
+        self.assertEqual(request.status_code, 200)
+        team.refresh_from_db()
+        self.assertEqual(team.seed, 2)
