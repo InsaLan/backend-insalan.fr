@@ -1,5 +1,5 @@
-django==4.1.12
-django-unfold==0.50.0
+django==4.2.30
+django-unfold==0.72.0
 djangorestframework==3.14.0
 markdown==3.4.1
 psycopg2==2.9.5
@@ -15,4 +15,4 @@ APScheduler==3.10.4
 drf-yasg==1.21.7
 pillow-avif-plugin==1.4.6
 django-polymorphic==3.1.0
-django-stubs==1.16.0
+django-stubs==4.2.7
