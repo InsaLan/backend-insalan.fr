@@ -25,7 +25,7 @@ from insalan.components.image_field import ImageField
 from . import team, caster, group, bracket, swiss, payement_status as ps
 
 if TYPE_CHECKING:
-    from django.db.models.manager import RelatedManager
+    from django.db.models.manager import RelatedManager # type: ignore[attr-defined]
     from django_stubs_ext import ValuesQuerySet
 
     from .bracket import Bracket
@@ -126,7 +126,8 @@ class BaseTournament(PolymorphicModel):  # type: ignore[misc]
 
     def get_teams(self) -> QuerySet[Team]:
         """Return the list of Teams in that Tournament"""
-        return self.teams.all()
+        res: QuerySet[Team] = self.teams.all()
+        return res
 
     def get_teams_id(self) -> ValuesQuerySet[Team, int]:
         """Return the list of identifiers of this Tournament's Teams"""

@@ -36,4 +36,4 @@ def get_app_list(self: admin.AdminSite, request: HttpRequest, app_label: None = 
     return app_list
 
 
-admin.AdminSite.get_app_list = get_app_list  # type: ignore[method-assign]
+admin.AdminSite.get_app_list = get_app_list  # type: ignore[assignment]

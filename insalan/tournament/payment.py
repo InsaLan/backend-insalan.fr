@@ -48,9 +48,7 @@ class PaymentHandler(PaymentHooks):
                 raise RuntimeError(_("Plusieurs inscription manager à un même tournoi"))
             if len(manager_registration) == 0:
                 raise RuntimeError(
-                    _("Pas d'inscription à valider au paiement pour %(user)s").format(
-                        user=user.username
-                    )
+                    _(f"Pas d'inscription à valider au paiement pour {user.username}")
                 )
             return manager_registration[0], True, False
         if is_substitute:

@@ -78,7 +78,7 @@ class Button(forms.Field):
         super().__init__(*args, **kwargs)
 
 
-class UserForm(UserChangeForm):  # type: ignore
+class UserForm(UserChangeForm):  # type: ignore # pylint: disable=too-many-ancestors
     """
     Custom form for the User model
     """
@@ -147,7 +147,7 @@ class CustomUserAdmin(DjangoUserAdmin):
     # add custom sort filter by has email activated in permission
     list_filter = (*DjangoUserAdmin.list_filter, EmailActivatedFilter)
 
-    def get_fieldsets(self, request: HttpRequest, obj: User | None = None
+    def get_fieldsets(self, request: HttpRequest, obj: User | None = None # type: ignore[override]
                       ) -> FieldSets:
         """Use special form during user creation."""
         if not obj:
@@ -161,7 +161,7 @@ class CustomUserAdmin(DjangoUserAdmin):
                 ))
                 return modified_fieldsets
             return self.fieldsets
-        return super().get_fieldsets(request, obj)
+        return super().get_fieldsets(request, obj) #type: ignore[arg-type]
 
     def get_number_of_registration(self, obj: User) -> int:
         return Player.objects.filter(user=obj).count() + \
@@ -190,7 +190,7 @@ class CustomUserAdmin(DjangoUserAdmin):
         Resend the email to the user
         """
         user = User.objects.get(pk=user_id)
-        if not self.has_change_permission(request, user):
+        if not self.has_change_permission(request, user): #type: ignore[arg-type]
             raise PermissionDenied
         if user is None:
             raise Http404(
@@ -222,7 +222,7 @@ class CustomUserAdmin(DjangoUserAdmin):
         )
 
 @admin.register(User) # Register with Unfold fields for the theme
-class UserAdmin(CustomUserAdmin, ModelAdmin): # type: ignore
+class UserAdmin(CustomUserAdmin, ModelAdmin): # type: ignore # pylint: disable=too-many-ancestors
     # Forms loaded from `unfold.forms`
     add_form = UserCreationForm
     change_password_form = AdminPasswordChangeForm

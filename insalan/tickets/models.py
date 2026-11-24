@@ -22,7 +22,7 @@ from insalan.user.models import User
 from insalan.cms.models import Content
 
 if TYPE_CHECKING:
-    from django.db.models import Combinable
+    from django.db.models.expressions import Combinable
 
 class Ticket(models.Model):
     """
@@ -112,7 +112,7 @@ class TicketManager(models.Manager[Ticket]):
         qr_buffer = BytesIO()
         url = settings.PROTOCOL + "://" + settings.WEBSITE_HOST + \
               reverse("tickets:get", args=[ticket.user.id, ticket.token])
-        qrcode_img: PilImage = qrcode.make(url)
+        qrcode_img: PilImage = qrcode.make(url, image_factory=PilImage)
         qrcode_img.save(qr_buffer)
         qr = utils.ImageReader(qr_buffer)
         qr_size = 300/850 * page_height
@@ -223,18 +223,20 @@ class TicketManager(models.Manager[Ticket]):
         # split the string in multiple lines
         n = 105
         cgv = Content.objects.filter(name="ticket_CGV")
+        first = cgv.first()
+        assert isinstance(first, Content)
         if cgv:
             parts: list[str] = []
-            for i in cgv.first().content.split(" "):
+            for i in str(first.content).split(" "):
                 if len(parts) == 0 or len(parts[-1]) + 1 + len(i) > n:
                     parts.append(i)
                 else:
                     parts[-1] += " " + i
 
             # write the lines
-            for i, part in enumerate(parts):
+            for j, part in enumerate(parts):
                 p.drawCentredString(page_width/2,
-                                    0.094 * page_height - i * 0.0141 * page_height, part)
+                    0.094 * page_height - j * 0.0141 * page_height, part)
 
         p.showPage()
         p.save()

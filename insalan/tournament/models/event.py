@@ -17,7 +17,7 @@ from insalan.components.image_field import ImageField
 from .tournament import EventTournament
 
 if TYPE_CHECKING:
-    from django.db.models.manager import RelatedManager
+    from django.db.models.manager import RelatedManager # type: ignore[attr-defined]
     from django_stubs_ext import ValuesQuerySet
 
 

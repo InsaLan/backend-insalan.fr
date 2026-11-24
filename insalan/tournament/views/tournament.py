@@ -61,8 +61,7 @@ class TournamentList(generics.ListCreateAPIView[EventTournament]):
     permission_classes = [permissions.IsAdminUser | ReadOnly]
 
     # The decorator is missing types stubs.
-    # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[misc]
         responses={
             201: serializer_class,
             400: openapi.Schema(

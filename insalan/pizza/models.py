@@ -23,7 +23,7 @@ from django.utils.translation import gettext_lazy as _
 from insalan.components.image_field import ImageField
 
 if TYPE_CHECKING:
-    from django.db.models import Combinable
+    from django.db.models.expressions import Combinable
     from django_stubs_ext import ValuesQuerySet
 
     from insalan.payment.models import Product
@@ -266,7 +266,7 @@ class Order(models.Model):
         verbose_name=_("Créneau de commande"),
         on_delete=models.CASCADE,
     )
-    pizza = models.ManyToManyField(
+    pizza = models.ManyToManyField( # type: ignore[var-annotated]
         "pizza.Pizza",
         verbose_name=_("Pizzas commandées"),
         related_name="pizza_order",

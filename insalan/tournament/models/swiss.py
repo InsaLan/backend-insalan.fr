@@ -10,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from . import match
 
 if TYPE_CHECKING:
-    from django.db.models import Combinable
+    from django.db.models.expressions import Combinable
     from django_stubs_ext import ValuesQuerySet
 
     from .team import Team

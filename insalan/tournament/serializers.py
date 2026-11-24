@@ -859,7 +859,7 @@ class PlayerIdSerializer(serializers.Serializer[Player]):
         model = Player
         fields = "__all__"
 
-    def to_representation(self, instance: Player) -> int:
+    def to_representation(self, instance: Player) -> int: # type: ignore[override]
         """Turn a Django object into a serialized representation"""
         return instance.id
 
@@ -897,7 +897,7 @@ class ManagerIdSerializer(serializers.ModelSerializer[Manager]):
         model = Manager
         fields = "__all__"
 
-    def to_representation(self, instance: Manager) -> int:
+    def to_representation(self, instance: Manager) -> int: # type: ignore[override]
         """Turn a Django object into a serialized representation"""
         return instance.id
 
@@ -947,7 +947,7 @@ class SubstituteIdSerializer(serializers.ModelSerializer[Substitute]):
         model = Substitute
         fields = "__all__"
 
-    def to_representation(self, instance: Substitute) -> int:
+    def to_representation(self, instance: Substitute) -> int: # type: ignore[override]
         """Turn a Django object into a serialized representation"""
         return instance.id
 
@@ -1051,7 +1051,7 @@ class FullDerefManagerSerializer(serializers.ModelSerializer[Manager]):
         model = Manager
         fields = "__all__"
 
-    def to_representation(self, instance: Manager) -> str:
+    def to_representation(self, instance: Manager) -> str: # type: ignore[override]
         """Return only the user's name"""
         return instance.user.username
 

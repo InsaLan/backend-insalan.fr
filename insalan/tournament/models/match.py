@@ -37,7 +37,7 @@ class BestofType(models.IntegerChoices):
 
 
 class Match(models.Model):
-    teams = models.ManyToManyField(
+    teams = models.ManyToManyField( # type: ignore[var-annotated]
         "Team",
         verbose_name=_("Liste des équipes"),
         through="Score"
@@ -93,7 +93,8 @@ class Match(models.Model):
         return self.teams.all()
 
     def get_teams_id(self) -> ValuesQuerySet[Team, int]:
-        return self.teams.all().values_list("id", flat=True)
+        res: ValuesQuerySet[Team, int] = self.teams.all().values_list("id", flat=True)
+        return res
 
     def get_total_max_score(self) -> int:
         """Return the cumulated maximum score"""
