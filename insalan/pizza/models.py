@@ -30,7 +30,7 @@ if TYPE_CHECKING:
     from insalan.user.models import User
 
 
-class PaymentMethod(models.TextChoices):
+class PaymentMethod(models.TextChoices): # pylint: disable=too-many-ancestors
     """
     Payment method choices
     """

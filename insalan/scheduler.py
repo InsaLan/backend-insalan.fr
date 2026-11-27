@@ -1,5 +1,5 @@
-from apscheduler.schedulers.background import BackgroundScheduler # type: ignore[import]
-from apscheduler.schedulers import SchedulerAlreadyRunningError # type: ignore[import]
+from apscheduler.schedulers.background import BackgroundScheduler # type: ignore[import-untyped]
+from apscheduler.schedulers import SchedulerAlreadyRunningError # type: ignore[import-untyped]
 from django.conf import settings
 scheduler = BackgroundScheduler(timezone=settings.TIME_ZONE)
 

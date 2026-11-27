@@ -38,8 +38,8 @@ class EmailActivatedFilter(SimpleListFilter):
     title = 'Validation du Courriel' # or use _('country') for translated title
     parameter_name = 'permissions'
 
-    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[User]
-                ) -> list[tuple[bool, str]]:
+    def lookups(self, request: HttpRequest, # type: ignore[override]
+        model_admin: ModelAdmin[User]) -> list[tuple[bool, str]]:
         return [(True, 'Courriel validé'), (False, 'Courriel non validé')]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[User]) -> QuerySet[User]:
@@ -91,7 +91,7 @@ class UserForm(UserChangeForm):  # type: ignore # pylint: disable=too-many-ances
         model = User
         fields = "__all__"
 
-class CustomUserAdmin(DjangoUserAdmin):
+class CustomUserAdmin(DjangoUserAdmin[User]):
     """
     Custom admin panel for the User model
     """
@@ -159,9 +159,11 @@ class CustomUserAdmin(DjangoUserAdmin):
                     lambda x: x != 'confirmation',
                     modified_fieldsets[2][1]['fields']
                 ))
+                assert isinstance(modified_fieldsets, FieldSets)
                 return modified_fieldsets
+            assert isinstance(self.fieldsets, FieldSets)
             return self.fieldsets
-        return super().get_fieldsets(request, obj) #type: ignore[arg-type]
+        return super().get_fieldsets(request, obj) #type: ignore[return-value]
 
     def get_number_of_registration(self, obj: User) -> int:
         return Player.objects.filter(user=obj).count() + \
@@ -190,7 +192,7 @@ class CustomUserAdmin(DjangoUserAdmin):
         Resend the email to the user
         """
         user = User.objects.get(pk=user_id)
-        if not self.has_change_permission(request, user): #type: ignore[arg-type]
+        if not self.has_change_permission(request, user):
             raise PermissionDenied
         if user is None:
             raise Http404(

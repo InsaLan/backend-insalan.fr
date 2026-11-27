@@ -301,7 +301,7 @@ class GroupsMatchsCreateSerializer(serializers.Serializer[Any]):
     groups = PrimaryKeyRelatedField(
         queryset=Group.objects.all().prefetch_related("groupmatch_set"), many=True
     )
-    bo_type = serializers.ChoiceField(BestofType)
+    bo_type = serializers.ChoiceField(BestofType) # type: ignore[arg-type]
     play_all = serializers.BooleanField()
     round_count = serializers.IntegerField(min_value=1)
 
@@ -1142,7 +1142,7 @@ class SwissRoundField(serializers.ModelSerializer[SwissRound]):
 class FullDerefEventSeatField(serializers.RelatedField[Seat, Any, tuple[int, int]]):
     """Serializer for an event's seat when used as a field in another serializer"""
 
-    def to_representation(self, instance: Seat) -> tuple[int, int]:
+    def to_representation(self, instance: Seat) -> tuple[int, int]: # type: ignore[override]
         return instance.x, instance.y
 
 

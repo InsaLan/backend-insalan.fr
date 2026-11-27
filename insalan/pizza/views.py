@@ -12,8 +12,8 @@ from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
-from drf_yasg import openapi  # type: ignore[import]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
+from drf_yasg import openapi  # type: ignore[import-untyped]
 
 from rest_framework import generics, permissions, status
 from rest_framework.pagination import PageNumberPagination
@@ -51,7 +51,7 @@ class PizzaList(generics.ListCreateAPIView[Pizza]):  # pylint: disable=unsubscri
             return serializers.PizzaIdSerializer
         return serializers.PizzaSerializer
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             201: serializers.PizzaSerializer,
             400: openapi.Schema(
@@ -79,7 +79,7 @@ class PizzaList(generics.ListCreateAPIView[Pizza]):  # pylint: disable=unsubscri
         """Create a pizza."""
         return super().post(request, *args, **kwargs)
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: openapi.Schema(
                 type=openapi.TYPE_ARRAY,
@@ -110,7 +110,7 @@ class PizzaDetail(generics.RetrieveUpdateDestroyAPIView[Pizza]):
     serializer_class = serializers.PizzaSerializer
     permission_classes = [permissions.IsAdminUser | ReadOnly]
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializers.PizzaSerializer,
             404: openapi.Schema(
@@ -128,7 +128,7 @@ class PizzaDetail(generics.RetrieveUpdateDestroyAPIView[Pizza]):
         """Get a pizza by its id."""
         return super().get(request, *args, **kwargs)
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializers.PizzaSerializer,
             403: openapi.Schema(
@@ -155,7 +155,7 @@ class PizzaDetail(generics.RetrieveUpdateDestroyAPIView[Pizza]):
         """Update a pizza."""
         return super().put(request, *args, **kwargs)
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializers.PizzaSerializer,
             403: openapi.Schema(
@@ -182,7 +182,7 @@ class PizzaDetail(generics.RetrieveUpdateDestroyAPIView[Pizza]):
         """Partially update a pizza."""
         return super().patch(request, *args, **kwargs)
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             403: openapi.Schema(
                 type=openapi.TYPE_OBJECT,
@@ -219,7 +219,7 @@ class PizzaSearch(generics.ListAPIView[Pizza]):  # pylint: disable=unsubscriptab
         partial_name = self.request.query_params.get("q", None) or ""
         return Pizza.objects.filter(name__contains=partial_name)
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         manual_parameters=[
             openapi.Parameter(
                 "q",
@@ -277,7 +277,7 @@ class PizzaListByTimeSlot(generics.ListAPIView[TimeSlot]):  # pylint: disable=un
     queryset = TimeSlot.objects.all()
     permission_classes = [permissions.IsAdminUser]
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: openapi.Schema(
                 # array of serializers.PizzaByTimeSlotSerializer
@@ -337,7 +337,7 @@ class PizzaListByGivenTimeSlot(generics.RetrieveAPIView[TimeSlot]):
     serializer_class = serializers.PizzaByTimeSlotSerializer
     queryset = TimeSlot.objects.all()
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializers.PizzaByTimeSlotSerializer,
             404: openapi.Schema(
@@ -374,7 +374,7 @@ class TimeSlotList(generics.ListCreateAPIView[TimeSlot]):  # pylint: disable=uns
             return serializers.TimeSlotIdSerializer
         return serializers.TimeSlotSerializer
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             201: serializers.TimeSlotSerializer,
             400: openapi.Schema(
@@ -394,7 +394,7 @@ class TimeSlotList(generics.ListCreateAPIView[TimeSlot]):  # pylint: disable=uns
         """
         return super().post(request, *args, **kwargs)
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: openapi.Schema(
                 type=openapi.TYPE_ARRAY,
@@ -426,7 +426,7 @@ class TimeSlotDetail(generics.RetrieveAPIView[TimeSlot], generics.DestroyAPIView
     permission_classes = [permissions.IsAdminUser]
     serializer_class = serializers.TimeSlotSerializer
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializers.TimeSlotSerializer,
             404: openapi.Schema(
@@ -461,7 +461,7 @@ class TimeSlotDetail(generics.RetrieveAPIView[TimeSlot], generics.DestroyAPIView
 
         return Response(serializer)
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializers.TimeSlotSerializer,
             404: openapi.Schema(
@@ -517,7 +517,7 @@ class OrderList(generics.ListCreateAPIView[Order]):  # pylint: disable=unsubscri
             return serializers.OrderIdSerializer
         return serializers.CreateOrderSerializer
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializers.OrderIdSerializer,
             201: serializers.OrderIdSerializer,
@@ -562,7 +562,7 @@ class OrderDetail(generics.RetrieveUpdateDestroyAPIView[Order]):
             return serializers.OrderSerializer
         return serializers.CreateOrderSerializer
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializers.OrderSerializer,
             404: openapi.Schema(
@@ -591,7 +591,7 @@ class OrderDetail(generics.RetrieveUpdateDestroyAPIView[Order]):
 
         return Response(serializer)
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
@@ -634,7 +634,7 @@ class OrderDetail(generics.RetrieveUpdateDestroyAPIView[Order]):
 
         return Response({"detail": _("Bad request.")}, status=400)
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializers.OrderSerializer,
             404: openapi.Schema(
@@ -654,7 +654,7 @@ class OrderDetail(generics.RetrieveUpdateDestroyAPIView[Order]):
         """
         return super().delete(request, *args, **kwargs)
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
@@ -692,7 +692,7 @@ class ExportOrder(generics.ListCreateAPIView[PizzaExport]):
     # body is expected to be empty
     serializer_class = Serializer
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: openapi.Schema(
                 type=openapi.TYPE_ARRAY,
@@ -747,7 +747,7 @@ class ExportOrder(generics.ListCreateAPIView[PizzaExport]):
 
         return Response(serializer)
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: openapi.Schema(
                 type=openapi.TYPE_ARRAY,
@@ -811,7 +811,7 @@ class ExportOrderDetails(generics.RetrieveDestroyAPIView[PizzaExport]):
     permission_classes = [permissions.IsAdminUser]
     serializer_class = serializers.PizzaExportSerializer
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: openapi.Schema(
                 type=openapi.TYPE_OBJECT,
@@ -860,7 +860,7 @@ class ExportOrderDetails(generics.RetrieveDestroyAPIView[PizzaExport]):
         serializer["orders"] = pizza_count
         return Response(serializer)
 
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             204: openapi.Response(description=_("Export supprimé.")),
             403: openapi.Schema(

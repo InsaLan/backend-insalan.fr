@@ -9,7 +9,7 @@ from insalan.mailer import MailManager
 from insalan.payment.models import Product, ProductCategory, Transaction
 from insalan.payment.hooks import PaymentHooks, PaymentCallbackSystem
 from insalan.tickets.models import Ticket
-from insalan.tournament.models import Player, Manager, Substitute, PaymentStatus
+from insalan.tournament.models import Player, Manager, Substitute, PaymentStatus, EventTournament
 from insalan.settings import EMAIL_AUTH
 from insalan.user.models import User
 
@@ -111,6 +111,7 @@ class PaymentHandler(PaymentHooks):
         Handle validation of a Player registration
         """
         reg.payment_status = PaymentStatus.PAID
+        assert isinstance(reg.team.tournament, EventTournament)
         tick = Ticket.objects.create(user=reg.user, tournament=reg.team.tournament)
         tick.save()
 
@@ -128,6 +129,7 @@ class PaymentHandler(PaymentHooks):
         Handle validation of a Manager registration
         """
         reg.payment_status = PaymentStatus.PAID
+        assert isinstance(reg.team.tournament, EventTournament)
         tick = Ticket.objects.create(user=reg.user, tournament=reg.team.tournament)
         tick.save()
 
@@ -145,6 +147,7 @@ class PaymentHandler(PaymentHooks):
         Handle validation of a Substitute registration
         """
         reg.payment_status = PaymentStatus.PAID
+        assert isinstance(reg.team.tournament, EventTournament)
         tick = Ticket.objects.create(user=reg.user, tournament=reg.team.tournament)
         tick.save()
 

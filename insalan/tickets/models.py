@@ -29,7 +29,7 @@ class Ticket(models.Model):
     Model representing a ticket.
     """
 
-    class Status(models.TextChoices):
+    class Status(models.TextChoices): # pylint: disable=too-many-ancestors
         """
         Enum for the ticket status.
         """

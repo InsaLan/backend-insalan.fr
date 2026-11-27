@@ -16,9 +16,7 @@ from django.core.validators import (
 )
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-# No stubs are available for django-polymorphic
-# https://github.com/jazzband/django-polymorphic/issues/579
-from polymorphic.models import PolymorphicModel  # type: ignore
+from polymorphic.models import PolymorphicModel
 
 from insalan.components.image_field import ImageField
 
@@ -42,8 +40,7 @@ def in_thirty_days() -> datetime:
     return timezone.now() + timedelta(days=30)
 
 
-# Ignore type error because django-polymorphic doesn't have types stubs.
-class BaseTournament(PolymorphicModel):  # type: ignore[misc]
+class BaseTournament(PolymorphicModel):
     """
     Base class for a Tournament. Contains the common fields between a Tournament.
     """
@@ -242,6 +239,8 @@ class BaseTournament(PolymorphicModel):  # type: ignore[misc]
 
     def get_validated_teams(self, exclude: int | None = None) -> int:
         """Return the number of validated teams"""
+        if exclude is None:
+            return len(team.Team.objects.filter(tournament=self, validated=True))
         return len(team.Team.objects.filter(tournament=self, validated=True).exclude(id=exclude))
 
     def get_groups(self) -> QuerySet[Group]:

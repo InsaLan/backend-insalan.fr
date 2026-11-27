@@ -129,6 +129,7 @@ class Substitute(models.Model):
             raise ValidationError(
                 _("Le pseudo en jeu n'est pas valide")
             )
+        assert self.validator_data is dict
         self.validator_data.update(info)
 
     def update_name_in_game(self) -> None:

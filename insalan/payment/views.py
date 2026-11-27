@@ -9,8 +9,8 @@ import requests
 
 from django.utils.translation import gettext_lazy as _
 
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
-from drf_yasg import openapi  # type: ignore[import]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
+from drf_yasg import openapi  # type: ignore[import-untyped]
 
 from rest_framework import generics, permissions, status
 from rest_framework.authentication import SessionAuthentication
@@ -38,7 +38,7 @@ class ProductList(generics.ListAPIView[Product]):  # pylint: disable=unsubscript
     permission_classes = [permissions.IsAdminUser]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializers.ProductSerializer,
         }
@@ -61,7 +61,7 @@ class ProductDetails(generics.RetrieveUpdateDestroyAPIView[Product]):
     permission_classes = [permissions.IsAdminUser]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializers.ProductSerializer,
         }
@@ -73,7 +73,7 @@ class ProductDetails(generics.RetrieveUpdateDestroyAPIView[Product]):
         return super().get(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=serializers.ProductSerializer,
         responses={
             200: serializers.ProductSerializer,
@@ -104,7 +104,7 @@ class ProductDetails(generics.RetrieveUpdateDestroyAPIView[Product]):
         return super().put(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializers.ProductSerializer,
             404: openapi.Schema(
@@ -125,7 +125,7 @@ class ProductDetails(generics.RetrieveUpdateDestroyAPIView[Product]):
         return super().delete(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=serializers.ProductSerializer,
         responses={
             200: serializers.ProductSerializer,
@@ -185,7 +185,7 @@ class CreateProduct(generics.CreateAPIView[Product]):  # pylint: disable=unsubsc
     permission_classes = [permissions.IsAdminUser]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=serializers.ProductSerializer,
         responses={
             200: serializers.ProductSerializer,
@@ -213,7 +213,7 @@ class Notifications(APIView):
     """
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
@@ -354,7 +354,7 @@ class Notifications(APIView):
                 logger.error("Payment ID is none for payment event!")
                 return Response(status=status.HTTP_400_BAD_REQUEST)
             if not isinstance(pay_id, int):
-                logger.error('Payment ID "%s" is not an integer')
+                logger.error('Payment ID "%s" is not an integer', pay_id)
                 return Response(status=status.HTTP_400_BAD_REQUEST)
 
             # The payment could be "None" if we haven't received "Order" yet
@@ -524,7 +524,7 @@ class PayView(generics.CreateAPIView[Transaction]):  # pylint: disable=unsubscri
         )
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={

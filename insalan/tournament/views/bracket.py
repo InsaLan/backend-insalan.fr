@@ -3,8 +3,8 @@ from typing import Any, cast
 from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import PermissionDenied
 
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
-from drf_yasg import openapi  # type: ignore[import]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
+from drf_yasg import openapi  # type: ignore[import-untyped]
 
 from rest_framework import generics, permissions, status
 from rest_framework.request import Request
@@ -103,7 +103,7 @@ class BracketMatchScore(generics.GenericAPIView[KnockoutMatch]):
     permission_classes = [permissions.IsAuthenticated]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
@@ -196,7 +196,7 @@ class BracketMatchResult(generics.GenericAPIView[KnockoutMatch]):  # pylint: dis
     lookup_url_kwarg = "match_id"
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             description=_("Payload from external API callback")

@@ -14,7 +14,7 @@ from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 
-class AvailableLang(TextChoices):
+class AvailableLang(TextChoices): # pylint: disable=too-many-ancestors
     """Enum with all available languages"""
     FR = "fr"
     EN = "en"

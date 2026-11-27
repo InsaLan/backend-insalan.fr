@@ -15,6 +15,7 @@ from django.contrib.auth.forms import (
     ReadOnlyPasswordHashField,
     UsernameField,
 )
+from django.contrib.auth.models import Permission
 from django.contrib.auth.hashers import make_password
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.forms.models import ModelForm, ModelChoiceField
@@ -543,15 +544,15 @@ class EventTournamentFilter(admin.SimpleListFilter):
     title = _('Event')
     parameter_name = 'event'
 
-    # pylint: disable-next=unsubscriptable-object
-    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[EventTournament]
-                ) -> list[tuple[int, str]]:
+    def lookups(self, request: HttpRequest, # type: ignore[override]
+        model_admin: ModelAdmin[EventTournament] # pylint: disable=unsubscriptable-object
+    ) -> list[tuple[int, str]]:
         return [(event.id, event.name) for event in Event.objects.all()]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[EventTournament]
                  ) -> QuerySet[EventTournament]:
         if self.value():
-            return queryset.filter(event__id=self.value())
+            return queryset.filter(event__id=self.value()) # type: ignore[misc]
         return queryset
 
 
@@ -562,15 +563,16 @@ class GameTournamentFilter(admin.SimpleListFilter):
     title = _('Game')
     parameter_name = 'game'
 
-    # pylint: disable-next=unsubscriptable-object
-    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[EventTournament]
-                ) -> list[tuple[int, str]]:
+
+    def lookups(self, request: HttpRequest, # type: ignore[override]
+        model_admin: ModelAdmin[EventTournament] # pylint: disable=unsubscriptable-object
+    ) -> list[tuple[int, str]]:
         return [(game.id, game.name) for game in Game.objects.all()]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[EventTournament]
                  ) -> QuerySet[EventTournament]:
         if self.value():
-            return queryset.filter(game__id=self.value())
+            return queryset.filter(game__id=self.value()) # type: ignore[misc]
         return queryset
 
 
@@ -906,14 +908,14 @@ class TeamForm(ModelForm[Team]):  # pylint: disable=unsubscriptable-object
                 f"../../{self.instance.pk}/password/"
             )
         user_permissions = cast(
-            ModelChoiceField | None,
+            ModelChoiceField[Permission] | None, # pylint: disable=unsubscriptable-object
             self.fields.get("user_permissions"),
         )
         if user_permissions:
             assert user_permissions.queryset is not None
             user_permissions.queryset = user_permissions.queryset.select_related("content_type")
 
-        seat_slot = cast(ModelChoiceField | None, self.fields.get("seat_slot"))
+        seat_slot = cast(ModelChoiceField[SeatSlot] | None, self.fields.get("seat_slot")) # pylint: disable=unsubscriptable-object
         if seat_slot and isinstance(self.instance.tournament, EventTournament):
             assert seat_slot.queryset is not None
             seat_slot.queryset = seat_slot.queryset.filter(
@@ -976,9 +978,9 @@ class TeamCreationForm(ModelForm[Team]):  # pylint: disable=unsubscriptable-obje
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         # pylint: disable-next=no-member
-        if self._meta.model.name in self.fields:  # type: ignore[comparison-overlap]
+        if str(self._meta.model.name) in self.fields:
             # pylint: disable-next=no-member
-            self.fields[self._meta.model.name].widget.attrs[  # type: ignore[index]
+            self.fields[self._meta.model.name].widget.attrs[ # type: ignore[index]
                 "autofocus"
             ] = True
 
@@ -1004,7 +1006,7 @@ class TeamCreationForm(ModelForm[Team]):  # pylint: disable=unsubscriptable-obje
         password = self.cleaned_data.get("password2")
         if password:
             try:
-                password_validation.validate_password(password, self.instance)
+                password_validation.validate_password(password)
             except ValidationError as error:
                 self.add_error("password2", error)
 
@@ -1029,13 +1031,14 @@ class TeamTournamentFilter(admin.SimpleListFilter):
     parameter_name = 'tournament'
 
     # pylint: disable-next=unsubscriptable-object
-    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[Team]) -> list[tuple[int, str]]:
-        return [(tournament.id, tournament.name)
+    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[Team] # type: ignore[override]
+    ) -> list[tuple[int, str]]:
+        return [(int(tournament.id), tournament.name)
                 for tournament in EventTournament.objects.filter(event__ongoing=True)]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[Team]) -> QuerySet[Team]:
         if self.value():
-            return queryset.filter(tournament__id=self.value())
+            return queryset.filter(tournament__id=self.value()) # type: ignore[misc]
         return queryset
 
 
@@ -1047,13 +1050,13 @@ class ValidatedFilter(admin.SimpleListFilter):
     parameter_name = 'validated'
 
     # pylint: disable-next=unsubscriptable-object
-    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[Team]
+    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[Team] # type: ignore[override]
                 ) -> list[tuple[bool, str]]:
         return [(True, 'Validé'), (False, 'Non Validé')]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[Team]) -> QuerySet[Team]:
         if self.value():
-            return queryset.filter(validated=self.value())
+            return queryset.filter(validated=self.value()) # type: ignore[misc]
         return queryset
 
 
@@ -1133,7 +1136,7 @@ class TeamAdmin(ModelAdmin):  # type: ignore
                 }
             )
         if request.method == "POST":
-            form = self.change_password_form(team, request.POST)  # type: ignore[arg-type]
+            form = self.change_password_form(team, request.POST)
             if form.is_valid():
                 if form.cleaned_data["password1"] != form.cleaned_data["password2"]:
                     msg = _("The two password fields didn't match.")
@@ -1159,9 +1162,9 @@ class TeamAdmin(ModelAdmin):  # type: ignore
                     )
                 )
         else:
-            form = self.change_password_form(team)  # type: ignore[arg-type]
+            form = self.change_password_form(team)  # type: ignore[type-var]
 
-        fieldsets = [(None, {"fields": list(form.base_fields)})]
+        fieldsets = [(None, {"fields": list(form.base_fields)})] # pylint: disable=no-member
         admin_form = helpers.AdminForm(form, fieldsets, {})  # type: ignore[arg-type]
 
         context = {
@@ -1205,15 +1208,14 @@ class EventFilter(admin.SimpleListFilter):
     title = _('Event')
     parameter_name = 'event'
 
-    # pylint: disable-next=unsubscriptable-object
-    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[ManagerOrPlayerOrSubstitute]
-                ) -> list[tuple[int, str]]:
+    def lookups(self, request: HttpRequest, # type: ignore[override]
+        model_admin: ModelAdmin[ManagerOrPlayerOrSubstitute]) -> list[tuple[int, str]]: # pylint: disable=unsubscriptable-object
         return [(event.id, event.name) for event in Event.objects.all()]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[ManagerOrPlayerOrSubstitute]
                  ) -> QuerySet[ManagerOrPlayerOrSubstitute]:
         if self.value():
-            return queryset.filter(team__tournament__eventtournament__event_id=self.value())
+            return queryset.filter(team__tournament__eventtournament__event_id=self.value()) # type: ignore[misc]
         return queryset
 
 
@@ -1224,16 +1226,16 @@ class OngoingTournamentFilter(admin.SimpleListFilter):
     title = _('Tournament')
     parameter_name = 'tournament'
 
-    # pylint: disable-next=unsubscriptable-object
-    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[ManagerOrPlayerOrSubstitute]
-                ) -> list[tuple[int, str]]:
+    def lookups(self, request: HttpRequest, # type: ignore[override]
+        model_admin: ModelAdmin[ManagerOrPlayerOrSubstitute] # pylint: disable=unsubscriptable-object
+    ) -> list[tuple[int, str]]:
         return [(tournament.id, tournament.name)
                 for tournament in EventTournament.objects.filter(event__ongoing=True)]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[ManagerOrPlayerOrSubstitute]
                  ) -> QuerySet[ManagerOrPlayerOrSubstitute]:
         if self.value():
-            return queryset.filter(team__tournament__id=self.value())
+            return queryset.filter(team__tournament__id=self.value()) # type: ignore[misc]
         return queryset
 
 
@@ -1247,7 +1249,9 @@ class PaymentStatusFilter(admin.SimpleListFilter):
     # pylint: disable-next=unsubscriptable-object
     def lookups(self, request: HttpRequest, model_admin: ModelAdmin[ManagerOrPlayerOrSubstitute]
                 ) -> list[tuple[str, str]]:
-        return [(payment_status[0], payment_status[1]) for payment_status in PaymentStatus.choices]
+        return [(payment_status[0], str(payment_status[1]))
+            for payment_status in PaymentStatus.choices
+        ]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[ManagerOrPlayerOrSubstitute]
                  ) -> QuerySet[ManagerOrPlayerOrSubstitute]:
@@ -1581,7 +1585,7 @@ class RoundNumberFilter(admin.SimpleListFilter):
     def queryset(self, request: HttpRequest, queryset: QuerySet[GroupMatchOrSwissMatch]
                  ) -> QuerySet[GroupMatchOrSwissMatch]:
         if self.value():
-            return queryset.filter(round_number=self.value())
+            return queryset.filter(round_number=self.value()) # type: ignore[misc]
         return queryset
 
 
@@ -1632,7 +1636,7 @@ class GroupTeamsInline(admin.TabularInline[Seeding, Group]):
     extra = 1
 
     def formfield_for_foreignkey(self, db_field: ForeignKey[Any, Any], request: HttpRequest,
-                                 **kwargs: Any) -> ModelChoiceField:
+                                 **kwargs: Any) -> ModelChoiceField[Seeding]: # pylint: disable=unsubscriptable-object
         if db_field.name == "team":
             resolved = resolve(request.path_info)
             if "object_id" in resolved.kwargs:
@@ -1642,7 +1646,9 @@ class GroupTeamsInline(admin.TabularInline[Seeding, Group]):
                     ).tournament,
                     validated=True,
                 ).order_by("name")
-        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+        res = super().formfield_for_foreignkey(db_field, request, **kwargs)
+        assert res is not None
+        return res
 
 
 # pylint: disable=unsubscriptable-object
@@ -1651,7 +1657,7 @@ class ScoreInline(admin.TabularInline[Score, GroupMatchOrKnockoutMatchOrSwissMat
     extra = 0
 
     def formfield_for_foreignkey(self, db_field: ForeignKey[Any, Any], request: HttpRequest,
-                                 **kwargs: Any) -> ModelChoiceField:
+                                 **kwargs: Any) -> ModelChoiceField[Score]:
         if db_field.name == "team":
             resolved = resolve(request.path_info)
             if "object_id" in resolved.kwargs:
@@ -1661,7 +1667,9 @@ class ScoreInline(admin.TabularInline[Score, GroupMatchOrKnockoutMatchOrSwissMat
                     ).get_tournament(),
                     validated=True,
                 ).order_by("name")
-        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+        res = super().formfield_for_foreignkey(db_field, request, **kwargs)
+        assert res is not None
+        return res
 
 
 BracketOrGroupOrSwissRound = TypeVar("BracketOrGroupOrSwissRound", Bracket, Group, SwissRound)
@@ -1672,8 +1680,8 @@ class TournamentEventFilter(admin.SimpleListFilter):
     title = _('Event')
     parameter_name = 'event'
 
-    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[BracketOrGroupOrSwissRound]
-                ) -> list[tuple[int, str]]:
+    def lookups(self, request: HttpRequest, # type: ignore[override]
+            model_admin: ModelAdmin[BracketOrGroupOrSwissRound]) -> list[tuple[int, str]]:
         return [(event.id, event.name) for event in Event.objects.all()]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[BracketOrGroupOrSwissRound]
@@ -2032,14 +2040,16 @@ class SwissSeedingInline(admin.TabularInline[SwissSeeding, SwissRound]):
     extra = 0
 
     def formfield_for_foreignkey(self, db_field: ForeignKey[Any, Any], request: HttpRequest,
-                                 **kwargs: Any) -> ModelChoiceField:
+                                 **kwargs: Any) -> ModelChoiceField[SwissRound]:
         if db_field.name == "team":
             resolved = resolve(request.path_info)
             if "object_id" in resolved.kwargs:
                 kwargs["queryset"] = Team.objects.filter(tournament=self.parent_model.objects.get(
                     pk=resolved.kwargs["object_id"],
                 ).tournament).order_by("name")
-        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+        res = super().formfield_for_foreignkey(db_field, request, **kwargs)
+        assert res is not None
+        return res
 
 
 class SwissRoundAdmin(ModelAdmin):  # type: ignore

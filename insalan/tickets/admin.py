@@ -26,13 +26,14 @@ class OngoingTournamentFilter(admin.SimpleListFilter):
     title = _('Tournament')
     parameter_name = 'tournament'
 
-    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[Any]) -> list[tuple[int, str]]:
+    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[Any] # type: ignore[override]
+            ) -> list[tuple[int, str]]:
         return [(tournament.id, tournament.name)
                 for tournament in EventTournament.objects.filter(event__ongoing=True)]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[Ticket]) -> QuerySet[Ticket]:
         if self.value():
-            return queryset.filter(tournament_id=self.value())
+            return queryset.filter(tournament_id=self.value()) # type: ignore[misc]
         return queryset
 
 

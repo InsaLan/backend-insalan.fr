@@ -142,6 +142,7 @@ class Player(models.Model):
             raise ValidationError(
                 _("Le pseudo en jeu n'est pas valide")
             )
+        assert self.validator_data is dict
         self.validator_data.update(info)
 
     def update_name_in_game(self) -> None:
@@ -151,6 +152,7 @@ class Player(models.Model):
         data = self.validator_data
         validator = self.team.tournament.game.get_name_validator()
         if validator is not None:
+            assert data is dict[str, Any]
             new_name_in_game = validator.update_name(self.name_in_game, data)
 
             if new_name_in_game != self.name_in_game:

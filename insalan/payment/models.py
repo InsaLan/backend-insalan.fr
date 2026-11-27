@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-class TransactionStatus(models.TextChoices):
+class TransactionStatus(models.TextChoices): # pylint: disable=too-many-ancestors
     """Information about the current transaction status"""
 
     FAILED = "FAILED", _("échouée")
@@ -40,7 +40,7 @@ class TransactionStatus(models.TextChoices):
     REFUNDED = "REFUNDED", _("Remboursé")
 
 
-class ProductCategory(models.TextChoices):
+class ProductCategory(models.TextChoices): # pylint: disable=too-many-ancestors
     """Different recognized categories of products"""
 
     REGISTRATION_PLAYER = "PLAYER_REG", _("Inscription joueur⋅euse")
@@ -73,7 +73,7 @@ class Product(models.Model):
         max_length=1024,
         verbose_name=_("description")
     )
-    category: CharField[ProductCategory, ProductCategory] = CharField(  # type: ignore[assignment]
+    category: CharField[ProductCategory, ProductCategory] = CharField(
         max_length=20,
         blank=False,
         null=False,

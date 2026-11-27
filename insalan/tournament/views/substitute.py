@@ -6,8 +6,8 @@ from django.core.exceptions import PermissionDenied, BadRequest
 from django.http import QueryDict
 from django.utils.translation import gettext_lazy as _
 
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
-from drf_yasg import openapi  # type: ignore[import]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
+from drf_yasg import openapi  # type: ignore[import-untyped]
 
 from rest_framework import generics, status
 from rest_framework.exceptions import NotFound
@@ -18,7 +18,7 @@ from insalan.tournament import serializers
 from insalan.tournament.models.validators import valid_name
 from insalan.user.models import User
 
-from ..models import Substitute, Team, PaymentStatus, EventTournament
+from ..models import Substitute, Team, PaymentStatus, EventTournament, PrivateTournament
 
 
 # pylint: disable-next=unsubscriptable-object
@@ -29,7 +29,7 @@ class SubstituteRegistration(generics.RetrieveAPIView[Substitute]):
     queryset = Substitute.objects.all().order_by("id")
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializer_class,
             403: openapi.Schema(
@@ -59,7 +59,7 @@ class SubstituteRegistration(generics.RetrieveAPIView[Substitute]):
         return super().get(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializer_class,
             400: openapi.Schema(
@@ -121,6 +121,7 @@ class SubstituteRegistration(generics.RetrieveAPIView[Substitute]):
                     status=status.HTTP_400_BAD_REQUEST
                 )
             substitute.name_in_game = data["name_in_game"]
+            assert substitute.validator_data is dict
             substitute.validator_data.update(substitute_data)
 
         try:
@@ -136,7 +137,7 @@ class SubstituteRegistration(generics.RetrieveAPIView[Substitute]):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializer_class,
             403: openapi.Schema(
@@ -206,7 +207,7 @@ class SubstituteRegistrationList(generics.ListCreateAPIView[Substitute]):
     queryset = Substitute.objects.all().order_by("id")
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
@@ -292,7 +293,7 @@ class SubstituteRegistrationList(generics.ListCreateAPIView[Substitute]):
                     { "password": _("Mot de passe invalide.")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
-        elif tournament.password is not None:
+        elif isinstance(tournament, PrivateTournament) and tournament.password is not None:
             if "password" not in data:
                 raise BadRequest()
             if not check_password(
