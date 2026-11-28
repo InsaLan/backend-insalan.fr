@@ -418,7 +418,7 @@ class BracketSerializer(serializers.ModelSerializer[Bracket]):
     matchs = KnockoutMatchSerializer(required=False, many=True, source="get_matchs")
     winner = serializers.IntegerField(required=False, source="get_winner")
     depth = serializers.IntegerField(required=False, source="get_depth")
-    bo_type = serializers.ChoiceField(BestofType, required=False, write_only=True)
+    bo_type = serializers.ChoiceField(BestofType.choices, required=False, write_only=True)
     play_all = serializers.BooleanField(required=False, write_only=True)
 
     class Meta:
@@ -469,7 +469,7 @@ class CreateSwissRoundsSerializer(serializers.Serializer[SwissRound]):
     )
     min_score = serializers.IntegerField(min_value=1, allow_null=True)
     use_seeding = serializers.BooleanField()
-    bo_type = serializers.ChoiceField(BestofType)
+    bo_type = serializers.ChoiceField(BestofType.choices)
     name = serializers.CharField()
     auto_fill = serializers.BooleanField()
     team_count = serializers.IntegerField(min_value=1)

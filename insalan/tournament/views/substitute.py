@@ -121,7 +121,7 @@ class SubstituteRegistration(generics.RetrieveAPIView[Substitute]):
                     status=status.HTTP_400_BAD_REQUEST
                 )
             substitute.name_in_game = data["name_in_game"]
-            assert substitute.validator_data is dict
+            assert substitute.validator_data is dict or substitute.validator_data == {}
             substitute.validator_data.update(substitute_data)
 
         try:

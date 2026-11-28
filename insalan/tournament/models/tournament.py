@@ -7,7 +7,6 @@ from typing import Any, cast, TYPE_CHECKING
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.db.models import JSONField
-from django.db.models.manager import Manager
 from django.db.models.query import QuerySet
 from django.core.validators import (
     FileExtensionValidator,
@@ -281,8 +280,6 @@ class PrivateTournament(BaseTournament):
     A private Tournament without paid registration.
     """
 
-    objects: Manager[PrivateTournament]
-
     # No need to use a password field here, as it would add unnecessary complexity
     password = models.CharField(
         verbose_name=_("Mot de passe"),
@@ -329,8 +326,6 @@ class EventTournament(BaseTournament):
     """
     A Tournament happening during an event that Teams of players register for.
     """
-
-    objects: Manager[EventTournament]
 
     event = models.ForeignKey(
         "Event", verbose_name=_("Évènement"), on_delete=models.CASCADE

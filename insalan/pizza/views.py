@@ -690,7 +690,7 @@ class ExportOrder(generics.ListCreateAPIView[PizzaExport]):
     queryset = PizzaExport.objects.all()
     permission_classes = [ permissions.IsAdminUser ]
     # body is expected to be empty
-    serializer_class = Serializer
+    serializer_class = None
 
     @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
