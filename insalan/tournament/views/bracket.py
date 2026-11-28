@@ -55,7 +55,7 @@ class BracketDetails(generics.RetrieveUpdateDestroyAPIView[Bracket]):
 class BracketMatchPatch(generics.UpdateAPIView[KnockoutMatch]):
     queryset = KnockoutMatch.objects.all()
     permission_classes = [permissions.IsAdminUser]
-    serializer_class = serializers.KnockoutMatchSerializer
+    serializer_class = serializers.KnockoutMatchSerializer #type: ignore[assignment]
     lookup_url_kwarg = "match_id"
 
     def patch(self, request: Request, *args: Any, **kwargs: Any) -> Response:
@@ -99,7 +99,7 @@ class BracketMatchScore(generics.GenericAPIView[KnockoutMatch]):
     """Update score of a bracket match"""
 
     queryset = KnockoutMatch.objects.all().order_by("id")
-    serializer_class = serializers.KnockoutMatchSerializer
+    serializer_class = serializers.KnockoutMatchSerializer #type: ignore[assignment]
     permission_classes = [permissions.IsAuthenticated]
 
     # The decorator is missing types stubs.
@@ -191,7 +191,7 @@ class BracketMatchResult(generics.GenericAPIView[KnockoutMatch]):  # pylint: dis
     """Process match result from external API callback (e.g., Riot Games)"""
 
     queryset = KnockoutMatch.objects.all().order_by("id")
-    serializer_class = serializers.KnockoutMatchSerializer
+    serializer_class = serializers.KnockoutMatchSerializer #type: ignore[assignment]
     permission_classes = [permissions.AllowAny]  # Allow external API callbacks
     lookup_url_kwarg = "match_id"
 

@@ -224,8 +224,8 @@ class TicketManager(models.Manager[Ticket]):
         n = 105
         cgv = Content.objects.filter(name="ticket_CGV")
         first = cgv.first()
-        assert isinstance(first, Content)
         if cgv:
+            assert isinstance(first, Content)
             parts: list[str] = []
             for i in str(first.content).split(" "):
                 if len(parts) == 0 or len(parts[-1]) + 1 + len(i) > n:

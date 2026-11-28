@@ -159,7 +159,7 @@ class GroupsMatchsLaunch(generics.UpdateAPIView[Any]): # pylint: disable=unsubsc
 class GroupMatchPatch(generics.UpdateAPIView[GroupMatch]):  # pylint: disable=unsubscriptable-object
     queryset = GroupMatch.objects.all()
     permission_classes = [permissions.IsAdminUser]
-    serializer_class = serializers.GroupMatchSerializer
+    serializer_class = serializers.GroupMatchSerializer #type: ignore[assignment]
     lookup_url_kwarg = "match_id"
 
 
@@ -167,7 +167,7 @@ class GroupMatchScore(generics.UpdateAPIView[GroupMatch]):  # pylint: disable=un
     """Update score of a group match"""
 
     queryset = GroupMatch.objects.all().order_by("id")
-    serializer_class = serializers.GroupMatchSerializer
+    serializer_class = serializers.GroupMatchSerializer #type: ignore[assignment]
     permission_classes = [permissions.IsAuthenticated]
 
     # The decorator is missing types stubs.
@@ -256,7 +256,7 @@ class GroupMatchResult(generics.GenericAPIView[GroupMatch]):  # pylint: disable=
     """Process match result from external API callback (e.g., Riot Games)"""
 
     queryset = GroupMatch.objects.all().order_by("id")
-    serializer_class = serializers.GroupMatchSerializer
+    serializer_class = serializers.GroupMatchSerializer #type: ignore[assignment]
     permission_classes = [permissions.AllowAny]  # Allow external API callbacks
     lookup_url_kwarg = "match_id"
 

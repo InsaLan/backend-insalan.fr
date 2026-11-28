@@ -83,7 +83,7 @@ class StageAddGroups(generics.CreateAPIView[Stage]):
 class StageAddBracket(generics.CreateAPIView[Stage]):
     queryset = Stage.objects.all()
     permission_classes = [permissions.IsAdminUser]
-    serializer_class = serializers.BracketSerializer
+    serializer_class = serializers.BracketSerializer #type: ignore[assignment]
 
     def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         stage = self.get_object()
@@ -105,7 +105,7 @@ class StageAddBracket(generics.CreateAPIView[Stage]):
 # pylint: disable-next=unsubscriptable-object
 class StageAddSwissRounds(generics.CreateAPIView[Stage]):
     queryset = Stage.objects.all()
-    serializer_class = serializers.CreateSwissRoundsSerializer
+    serializer_class = serializers.CreateSwissRoundsSerializer #type: ignore[assignment]
     permission_classes = [permissions.IsAdminUser]
 
     def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:

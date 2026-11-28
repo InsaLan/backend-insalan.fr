@@ -90,7 +90,7 @@ class SwissFillRound(generics.UpdateAPIView[SwissRound]):
 class SwissMatchPatch(generics.UpdateAPIView[SwissMatch]):  # pylint: disable=unsubscriptable-object
     queryset = SwissMatch.objects.all()
     permission_classes = [permissions.IsAdminUser]
-    serializer_class = serializers.SwissMatchSerializer
+    serializer_class = serializers.SwissMatchSerializer #type: ignore[assignment]
     lookup_url_kwarg = "match_id"
 
 
@@ -99,7 +99,7 @@ class SwissMatchScore(generics.GenericAPIView[SwissMatch]):
     """Update score of a swiss match"""
 
     queryset = SwissMatch.objects.all().order_by("id")
-    serializer_class = serializers.SwissMatchSerializer
+    serializer_class = serializers.SwissMatchSerializer #type: ignore[assignment]
     permission_classes = [permissions.IsAuthenticated]
 
     # The decorator is missing types stubs.
@@ -184,7 +184,7 @@ class SwissMatchResult(generics.GenericAPIView[SwissMatch]):  # pylint: disable=
     """Process match result from external API callback (e.g., Riot Games)"""
 
     queryset = SwissMatch.objects.all().order_by("id")
-    serializer_class = serializers.SwissMatchSerializer
+    serializer_class = serializers.SwissMatchSerializer #type: ignore[assignment]
     permission_classes = [permissions.AllowAny]  # Allow external API callbacks
     lookup_url_kwarg = "match_id"
 

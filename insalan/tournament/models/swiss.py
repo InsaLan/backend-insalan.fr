@@ -53,7 +53,7 @@ class SwissRound(models.Model):
         ]
         constraints = [
             models.CheckConstraint(
-                check=~models.Q(min_score__isnull=True) ^ ~models.Q(round_count__isnull=True),
+                condition=~models.Q(min_score__isnull=True) | ~models.Q(round_count__isnull=True),
                 name="either_min-score_or_round-count",
                 violation_error_message="Soit le score minimal, \
                 soit le nombre de round doit être renseigné"
