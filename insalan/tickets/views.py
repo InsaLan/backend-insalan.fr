@@ -248,7 +248,7 @@ def qrcode(request: HttpRequest, token: str) -> HttpResponse:
     )
     ticket_qrcode = make(
         url,
-        image_factory=SvgImage,  # type: ignore[type-abstract]
+        image_factory=SvgImage,
     )
     buffer = io.BytesIO()
     ticket_qrcode.save(buffer)

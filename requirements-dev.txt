@@ -3,7 +3,6 @@ pylint-django==2.8.0
 mypy==2.4.1
 djangorestframework-stubs==3.16.6
 types-Pillow==10.2.0.20240822
-types-reportlab==4.2.0.20240525
-types-qrcode==7.4.0.20240408
-tblib==3.1.0
-coverage==7.15.1
+types-reportlab==5.1.0.20261122
+types-qrcode==8.2.0.20261122
+tblib==3.2.2
