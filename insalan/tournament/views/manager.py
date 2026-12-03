@@ -6,8 +6,8 @@ from django.core.exceptions import PermissionDenied, BadRequest
 from django.http import QueryDict
 from django.utils.translation import gettext_lazy as _
 
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
-from drf_yasg import openapi  # type: ignore[import]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
+from drf_yasg import openapi  # type: ignore[import-untyped]
 
 from rest_framework import generics, status
 from rest_framework.exceptions import NotFound
@@ -28,7 +28,7 @@ class ManagerRegistration(generics.RetrieveAPIView[Manager]):
     queryset = Manager.objects.all().order_by("id")
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializer_class,
             403: openapi.Schema(
@@ -89,7 +89,7 @@ class ManagerRegistration(generics.RetrieveAPIView[Manager]):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializer_class,
             404: openapi.Schema(
@@ -119,7 +119,7 @@ class ManagerRegistrationList(generics.ListCreateAPIView[Manager]):
     queryset = Manager.objects.all().order_by("id")
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=serializers.ManagerSerializer,
         responses={
             201: serializer_class,
@@ -198,7 +198,7 @@ class ManagerRegistrationListId(generics.ListAPIView[Manager]):
         return Manager.objects.filter(user_id=self.kwargs["user_id"])
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: openapi.Schema(
                 type=openapi.TYPE_ARRAY,
@@ -250,7 +250,7 @@ class ManagerRegistrationListName(generics.ListAPIView[Manager]):
         return Manager.objects.filter(user=user)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: openapi.Schema(
                 type=openapi.TYPE_ARRAY,

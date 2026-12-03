@@ -22,8 +22,8 @@ from insalan.tournament.models import EventTournament
 from insalan.user.models import User
 
 if TYPE_CHECKING:
-    from django.db.models import Combinable
-    from django.db.models.manager import RelatedManager
+    from django.db.models.expressions import Combinable
+    from django.db.models.manager import RelatedManager # type: ignore[attr-defined]
 
     from .hooks import PaymentHooks
 
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-class TransactionStatus(models.TextChoices):
+class TransactionStatus(models.TextChoices): # pylint: disable=too-many-ancestors
     """Information about the current transaction status"""
 
     FAILED = "FAILED", _("échouée")
@@ -40,7 +40,7 @@ class TransactionStatus(models.TextChoices):
     REFUNDED = "REFUNDED", _("Remboursé")
 
 
-class ProductCategory(models.TextChoices):
+class ProductCategory(models.TextChoices): # pylint: disable=too-many-ancestors
     """Different recognized categories of products"""
 
     REGISTRATION_PLAYER = "PLAYER_REG", _("Inscription joueur⋅euse")
@@ -73,7 +73,7 @@ class Product(models.Model):
         max_length=1024,
         verbose_name=_("description")
     )
-    category: CharField[ProductCategory, ProductCategory] = CharField(  # type: ignore[assignment]
+    category: CharField[ProductCategory, ProductCategory] = CharField(
         max_length=20,
         blank=False,
         null=False,
@@ -156,7 +156,7 @@ class Transaction(models.Model):
     payer = ForeignKey(
         User, null=True, on_delete=models.SET_NULL, verbose_name=_("Utilisateur")
     )
-    products = models.ManyToManyField(
+    products = models.ManyToManyField( # type: ignore[var-annotated]
         Product, through="ProductCount"
     )  # A transaction can be composed of n products
     payment_status = CharField(
@@ -189,7 +189,7 @@ class Transaction(models.Model):
         decimal_places=2,
         verbose_name=_("Montant"),
     )
-    discounts = models.ManyToManyField(
+    discounts = models.ManyToManyField( # type: ignore[var-annotated]
         "Discount",
         blank=True,
         verbose_name=_("Réductions")

@@ -4,8 +4,8 @@ from django.db.models.query import QuerySet
 from django.http import Http404
 from django.utils.translation import gettext_lazy as _
 
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
-from drf_yasg import openapi  # type: ignore[import]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
+from drf_yasg import openapi  # type: ignore[import-untyped]
 
 from rest_framework import generics, permissions, status
 from rest_framework.request import Request
@@ -25,7 +25,7 @@ class EventList(generics.ListCreateAPIView[Event]):  # pylint: disable=unsubscri
     permission_classes = [permissions.IsAdminUser | ReadOnly]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             201: serializer_class,
             400: openapi.Schema(
@@ -62,7 +62,7 @@ class EventDetails(generics.RetrieveUpdateDestroyAPIView[Event]):
     permission_classes = [permissions.IsAdminUser | ReadOnly]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=serializers.EventSerializer,
         responses={
             200: serializer_class,
@@ -100,7 +100,7 @@ class EventDetails(generics.RetrieveUpdateDestroyAPIView[Event]):
         return super().put(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             204: openapi.Schema(
                 type=openapi.TYPE_OBJECT,
@@ -136,7 +136,7 @@ class EventDetails(generics.RetrieveUpdateDestroyAPIView[Event]):
         return super().delete(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializer_class,
             400: openapi.Schema(
@@ -179,7 +179,7 @@ class EventDetailsSomeDeref(generics.RetrieveAPIView[Any]):
     serializer_class = serializers.EventTournamentSerializer
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: openapi.Schema(
                 type=openapi.TYPE_ARRAY,

@@ -2,8 +2,8 @@ from typing import Any
 
 from django.utils.translation import gettext_lazy as _
 
-from drf_yasg import openapi  # type: ignore[import]
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
+from drf_yasg import openapi  # type: ignore[import-untyped]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
 
 from rest_framework import generics, permissions
 from rest_framework.request import Request
@@ -26,7 +26,7 @@ class PartnerList(generics.ListCreateAPIView[Partner]):  # pylint: disable=unsub
     permission_classes = [permissions.IsAdminUser | ReadOnly]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: PartnerSerializer,
             201: PartnerSerializer,
@@ -48,7 +48,7 @@ class PartnerList(generics.ListCreateAPIView[Partner]):  # pylint: disable=unsub
         return super().post(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: PartnerSerializer,
         }
@@ -67,7 +67,7 @@ class PartnerDetail(generics.RetrieveUpdateDestroyAPIView[Partner]):
     permission_classes = [permissions.IsAdminUser | ReadOnly]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: PartnerSerializer,
             404: openapi.Schema(
@@ -88,7 +88,7 @@ class PartnerDetail(generics.RetrieveUpdateDestroyAPIView[Partner]):
         return super().get(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: PartnerSerializer,
             400: openapi.Schema(
@@ -118,7 +118,7 @@ class PartnerDetail(generics.RetrieveUpdateDestroyAPIView[Partner]):
         return super().put(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: PartnerSerializer,
             400: openapi.Schema(
@@ -148,7 +148,7 @@ class PartnerDetail(generics.RetrieveUpdateDestroyAPIView[Partner]):
         return super().patch(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             204: openapi.Schema(
                 type=openapi.TYPE_OBJECT,

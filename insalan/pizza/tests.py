@@ -179,8 +179,8 @@ class PizzaEndpointsTestCase(TestCase):
             kwargs={"pk": 999}
         ), {"name": "New Pizza Name"})
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-        self.assertEqual(response.data, {
-            "detail": "Pas trouvé."
+        self.assertEqual(response.json(), {
+            "detail": 'No Pizza matches the given query.'
         })
 
     def test_pizza_patch(self) -> None:
@@ -224,8 +224,8 @@ class PizzaEndpointsTestCase(TestCase):
             kwargs={"pk": 999}
         ), {"name": "New Pizza Name"})
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-        self.assertEqual(response.data, {
-            "detail": "Pas trouvé."
+        self.assertEqual(response.json(), {
+            "detail": 'No Pizza matches the given query.'
         })
 
     def test_pizza_delete(self) -> None:

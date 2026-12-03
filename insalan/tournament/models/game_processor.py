@@ -562,9 +562,11 @@ class LeagueOfLegendsGameProcessor(GameProcessor):
                     team_players = team.get_players()
                     team_puuids = set()
                     for player in team_players:
-                        player_puuid = player.validator_data.get("puuid")
-                        if player_puuid:
-                            team_puuids.add(player_puuid)
+                        assert isinstance(player.validator_data, dict)
+                        if "puuid" in player.validator_data:
+                            player_puuid = player.validator_data.get("puuid")
+                            if player_puuid:
+                                team_puuids.add(player_puuid)
 
                     # Check if this team's PUUIDs overlap with winning PUUIDs
                     # If at least one player matches, this team won the game

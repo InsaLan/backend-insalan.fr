@@ -4,8 +4,8 @@ from django.contrib.auth.hashers import make_password
 from django.core.exceptions import PermissionDenied, BadRequest
 from django.utils.translation import gettext_lazy as _
 
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
-from drf_yasg import openapi  # type: ignore[import]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
+from drf_yasg import openapi  # type: ignore[import-untyped]
 
 from rest_framework import generics, permissions, status
 from rest_framework.exceptions import NotFound
@@ -29,7 +29,7 @@ class TeamList(generics.ListCreateAPIView[Team]): # pylint: disable=unsubscripta
     permission_classes = [permissions.IsAuthenticated | ReadOnly]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             201: serializer_class,
             400: openapi.Schema(
@@ -86,7 +86,7 @@ class TeamDetails(generics.RetrieveAPIView[Team], generics.DestroyAPIView[Team])
     permission_classes = [permissions.IsAdminUser | Patch | permissions.IsAuthenticatedOrReadOnly]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=serializers.TeamSerializer,
         responses={
             200: serializer_class,
@@ -279,7 +279,7 @@ class TeamDetails(generics.RetrieveAPIView[Team], generics.DestroyAPIView[Team])
         return Response(serializer, status=status.HTTP_200_OK)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             204: openapi.Schema(
                 type=openapi.TYPE_OBJECT,

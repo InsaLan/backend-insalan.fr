@@ -44,8 +44,8 @@ urlpatterns = [
     path("v1/ecology/", include("insalan.ecology.urls")),
 ]
 if getenv("DEV", "1") == "1":
-    from drf_yasg.views import get_schema_view  # type: ignore[import]
-    from drf_yasg import openapi  # type: ignore[import]
+    from drf_yasg.views import get_schema_view  # type: ignore[import-untyped]
+    from drf_yasg import openapi  # type: ignore[import-untyped]
 
     SchemaView = get_schema_view(
         openapi.Info(

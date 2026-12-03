@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from .team import Team
 
 
-class MatchStatus(models.TextChoices):
+class MatchStatus(models.TextChoices): # pylint: disable=too-many-ancestors
     """Information about the status of a match"""
 
     SCHEDULED = "SCHEDULED", _("Prévu")
@@ -26,7 +26,7 @@ class MatchStatus(models.TextChoices):
     COMPLETED = "COMPLETED", _("Terminé")
 
 
-class BestofType(models.IntegerChoices):
+class BestofType(models.IntegerChoices): # pylint: disable=too-many-ancestors
     """Best of type for a match"""
 
     BO1 = 1, _("Série de 1")
@@ -37,7 +37,7 @@ class BestofType(models.IntegerChoices):
 
 
 class Match(models.Model):
-    teams = models.ManyToManyField(
+    teams = models.ManyToManyField( # type: ignore[var-annotated]
         "Team",
         verbose_name=_("Liste des équipes"),
         through="Score"
@@ -93,7 +93,8 @@ class Match(models.Model):
         return self.teams.all()
 
     def get_teams_id(self) -> ValuesQuerySet[Team, int]:
-        return self.teams.all().values_list("id", flat=True)
+        res: ValuesQuerySet[Team, int] = self.teams.all().values_list("id", flat=True)
+        return res
 
     def get_total_max_score(self) -> int:
         """Return the cumulated maximum score"""
@@ -143,8 +144,7 @@ class Match(models.Model):
 
         for team in self.get_teams_id():
             if (self.bo_type == BestofType.RANKING and
-                scores[team] > 0 and
-                scores[team] <= self.get_winning_score()):
+                self.get_winning_score() >= scores[team] > 0):
                 winners.append((team,scores[team]))
             elif self.bo_type != BestofType.RANKING and scores[team] >= self.get_winning_score():
                 winners.append((team,scores[team]))
