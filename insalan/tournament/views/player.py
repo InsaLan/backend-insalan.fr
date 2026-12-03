@@ -121,7 +121,7 @@ class PlayerRegistration(generics.RetrieveAPIView[Player]):
                     status=status.HTTP_400_BAD_REQUEST
                 )
             player.name_in_game = data["name_in_game"]
-            assert player.validator_data is dict or player.validator_data == {}
+            assert isinstance(player.validator_data, dict)
             player.validator_data.update(player_data)
 
         try:

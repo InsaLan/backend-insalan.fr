@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING
 
 from django.db import models
 from django.core.exceptions import ValidationError
@@ -139,9 +139,9 @@ class Substitute(models.Model):
         data = self.validator_data
         validator = self.team.tournament.game.get_name_validator()
         if validator is not None:
-            assert data is dict[str, Any] or data == {}
+            assert isinstance(data, dict)
             new_name_in_game = validator.update_name(self.name_in_game,
-                cast(dict[str, Any], data))
+                data)
 
             if new_name_in_game != self.name_in_game:
                 self.name_in_game = new_name_in_game
