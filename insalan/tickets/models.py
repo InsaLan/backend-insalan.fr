@@ -223,8 +223,8 @@ class TicketManager(models.Manager[Ticket]):
         # split the string in multiple lines
         n = 105
         cgv = Content.objects.filter(name="ticket_CGV")
-        first = cgv.first()
         if cgv:
+            first = cgv.first()
             assert isinstance(first, Content)
             parts: list[str] = []
             for i in str(first.content).split(" "):

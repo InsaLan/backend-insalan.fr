@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, cast, TYPE_CHECKING
+from typing import Any, TYPE_CHECKING
 
 from django.db import models
 from django.core.exceptions import ValidationError
@@ -142,7 +142,7 @@ class Player(models.Model):
             raise ValidationError(
                 _("Le pseudo en jeu n'est pas valide")
             )
-        assert self.validator_data is dict or self.validator_data == {}
+        assert isinstance(self.validator_data, dict)
         self.validator_data.update(info)
 
     def update_name_in_game(self) -> None:
@@ -152,9 +152,9 @@ class Player(models.Model):
         data = self.validator_data
         validator = self.team.tournament.game.get_name_validator()
         if validator is not None:
-            assert data is dict[str, Any] or data == {}
+            assert isinstance(data, dict)
             new_name_in_game = validator.update_name(self.name_in_game,
-                cast(dict[str, Any], data))
+                data)
 
             if new_name_in_game != self.name_in_game:
                 self.name_in_game = new_name_in_game
