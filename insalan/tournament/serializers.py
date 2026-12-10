@@ -301,7 +301,7 @@ class GroupsMatchsCreateSerializer(serializers.Serializer[Any]):
     groups = PrimaryKeyRelatedField(
         queryset=Group.objects.all().prefetch_related("groupmatch_set"), many=True
     )
-    bo_type = serializers.ChoiceField(BestofType)
+    bo_type = serializers.ChoiceField(BestofType) # type: ignore[arg-type]
     play_all = serializers.BooleanField()
     round_count = serializers.IntegerField(min_value=1)
 
@@ -418,7 +418,7 @@ class BracketSerializer(serializers.ModelSerializer[Bracket]):
     matchs = KnockoutMatchSerializer(required=False, many=True, source="get_matchs")
     winner = serializers.IntegerField(required=False, source="get_winner")
     depth = serializers.IntegerField(required=False, source="get_depth")
-    bo_type = serializers.ChoiceField(BestofType, required=False, write_only=True)
+    bo_type = serializers.ChoiceField(BestofType.choices, required=False, write_only=True)
     play_all = serializers.BooleanField(required=False, write_only=True)
 
     class Meta:
@@ -469,7 +469,7 @@ class CreateSwissRoundsSerializer(serializers.Serializer[SwissRound]):
     )
     min_score = serializers.IntegerField(min_value=1, allow_null=True)
     use_seeding = serializers.BooleanField()
-    bo_type = serializers.ChoiceField(BestofType)
+    bo_type = serializers.ChoiceField(BestofType.choices)
     name = serializers.CharField()
     auto_fill = serializers.BooleanField()
     team_count = serializers.IntegerField(min_value=1)
@@ -859,7 +859,7 @@ class PlayerIdSerializer(serializers.Serializer[Player]):
         model = Player
         fields = "__all__"
 
-    def to_representation(self, instance: Player) -> int:
+    def to_representation(self, instance: Player) -> int: # type: ignore[override]
         """Turn a Django object into a serialized representation"""
         return instance.id
 
@@ -897,7 +897,7 @@ class ManagerIdSerializer(serializers.ModelSerializer[Manager]):
         model = Manager
         fields = "__all__"
 
-    def to_representation(self, instance: Manager) -> int:
+    def to_representation(self, instance: Manager) -> int: # type: ignore[override]
         """Turn a Django object into a serialized representation"""
         return instance.id
 
@@ -947,7 +947,7 @@ class SubstituteIdSerializer(serializers.ModelSerializer[Substitute]):
         model = Substitute
         fields = "__all__"
 
-    def to_representation(self, instance: Substitute) -> int:
+    def to_representation(self, instance: Substitute) -> int: # type: ignore[override]
         """Turn a Django object into a serialized representation"""
         return instance.id
 
@@ -1051,7 +1051,7 @@ class FullDerefManagerSerializer(serializers.ModelSerializer[Manager]):
         model = Manager
         fields = "__all__"
 
-    def to_representation(self, instance: Manager) -> str:
+    def to_representation(self, instance: Manager) -> str: # type: ignore[override]
         """Return only the user's name"""
         return instance.user.username
 
@@ -1142,7 +1142,7 @@ class SwissRoundField(serializers.ModelSerializer[SwissRound]):
 class FullDerefEventSeatField(serializers.RelatedField[Seat, Any, tuple[int, int]]):
     """Serializer for an event's seat when used as a field in another serializer"""
 
-    def to_representation(self, instance: Seat) -> tuple[int, int]:
+    def to_representation(self, instance: Seat) -> tuple[int, int]: # type: ignore[override]
         return instance.x, instance.y
 
 

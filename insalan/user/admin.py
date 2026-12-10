@@ -39,8 +39,8 @@ class EmailActivatedFilter(SimpleListFilter):
     title = 'Validation du Courriel' # or use _('country') for translated title
     parameter_name = 'permissions'
 
-    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[User]
-                ) -> list[tuple[bool, str]]:
+    def lookups(self, request: HttpRequest, # type: ignore[override]
+        model_admin: ModelAdmin[User]) -> list[tuple[bool, str]]:
         return [(True, 'Courriel validé'), (False, 'Courriel non validé')]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[User]) -> QuerySet[User]:
@@ -79,7 +79,7 @@ class Button(forms.Field):
         super().__init__(*args, **kwargs)
 
 
-class UserForm(UserChangeForm):  # type: ignore
+class UserForm(UserChangeForm):  # type: ignore # pylint: disable=too-many-ancestors
     """
     Custom form for the User model
     """
@@ -92,7 +92,7 @@ class UserForm(UserChangeForm):  # type: ignore
         model = User
         fields = "__all__"
 
-class CustomUserAdmin(DjangoUserAdmin):
+class CustomUserAdmin(DjangoUserAdmin[User]):
     """
     Custom admin panel for the User model
     """
@@ -148,7 +148,7 @@ class CustomUserAdmin(DjangoUserAdmin):
     # add custom sort filter by has email activated in permission
     list_filter = (*DjangoUserAdmin.list_filter, EmailActivatedFilter)
 
-    def get_fieldsets(self, request: HttpRequest, obj: User | None = None
+    def get_fieldsets(self, request: HttpRequest, obj: User | None = None # type: ignore[override]
                       ) -> FieldSets:
         """Use special form during user creation."""
         if not obj:
@@ -160,9 +160,11 @@ class CustomUserAdmin(DjangoUserAdmin):
                     lambda x: x != 'confirmation',
                     modified_fieldsets[2][1]['fields']
                 ))
+                assert isinstance(modified_fieldsets, FieldSets)
                 return modified_fieldsets
+            assert isinstance(self.fieldsets, FieldSets)
             return self.fieldsets
-        return super().get_fieldsets(request, obj)
+        return super().get_fieldsets(request, obj) #type: ignore[return-value]
 
     def get_number_of_registration(self, obj: User) -> int:
         return Player.objects.filter(user=obj).count() + \
@@ -223,7 +225,7 @@ class CustomUserAdmin(DjangoUserAdmin):
         )
 
 @admin.register(User) # Register with Unfold fields for the theme
-class UserAdmin(CustomUserAdmin, ModelAdmin): # type: ignore
+class UserAdmin(CustomUserAdmin, ModelAdmin): # type: ignore # pylint: disable=too-many-ancestors
     # Forms loaded from `unfold.forms`
     add_form = UserCreationForm
     change_password_form = AdminPasswordChangeForm

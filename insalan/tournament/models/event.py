@@ -17,7 +17,7 @@ from insalan.components.image_field import ImageField
 from .tournament import EventTournament
 
 if TYPE_CHECKING:
-    from django.db.models.manager import RelatedManager
+    from django.db.models.manager import RelatedManager # type: ignore[attr-defined]
     from django_stubs_ext import ValuesQuerySet
 
 
@@ -122,7 +122,7 @@ class Event(models.Model):
 
     def get_tournaments_id(self) -> ValuesQuerySet[EventTournament, int]:
         """Return the list of tournaments identifiers for that Event"""
-        return EventTournament.objects.filter(  # type: ignore[no-any-return]
+        return EventTournament.objects.filter(
             event=self,
         ).values_list("id", flat=True)
 

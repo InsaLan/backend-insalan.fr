@@ -7,7 +7,6 @@ from typing import Any, cast, TYPE_CHECKING
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.db.models import JSONField
-from django.db.models.manager import Manager
 from django.db.models.query import QuerySet
 from django.core.validators import (
     FileExtensionValidator,
@@ -16,16 +15,14 @@ from django.core.validators import (
 )
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-# No stubs are available for django-polymorphic
-# https://github.com/jazzband/django-polymorphic/issues/579
-from polymorphic.models import PolymorphicModel  # type: ignore
+from polymorphic.models import PolymorphicModel
 
 from insalan.components.image_field import ImageField
 
 from . import team, caster, group, bracket, swiss, payement_status as ps
 
 if TYPE_CHECKING:
-    from django.db.models.manager import RelatedManager
+    from django.db.models.manager import RelatedManager # type: ignore[attr-defined]
     from django_stubs_ext import ValuesQuerySet
 
     from .bracket import Bracket
@@ -42,8 +39,7 @@ def in_thirty_days() -> datetime:
     return timezone.now() + timedelta(days=30)
 
 
-# Ignore type error because django-polymorphic doesn't have types stubs.
-class BaseTournament(PolymorphicModel):  # type: ignore[misc]
+class BaseTournament(PolymorphicModel):
     """
     Base class for a Tournament. Contains the common fields between a Tournament.
     """
@@ -126,7 +122,8 @@ class BaseTournament(PolymorphicModel):  # type: ignore[misc]
 
     def get_teams(self) -> QuerySet[Team]:
         """Return the list of Teams in that Tournament"""
-        return self.teams.all()
+        res: QuerySet[Team] = self.teams.all()
+        return res
 
     def get_teams_id(self) -> ValuesQuerySet[Team, int]:
         """Return the list of identifiers of this Tournament's Teams"""
@@ -241,6 +238,8 @@ class BaseTournament(PolymorphicModel):  # type: ignore[misc]
 
     def get_validated_teams(self, exclude: int | None = None) -> int:
         """Return the number of validated teams"""
+        if exclude is None:
+            return len(team.Team.objects.filter(tournament=self, validated=True))
         return len(team.Team.objects.filter(tournament=self, validated=True).exclude(id=exclude))
 
     def get_groups(self) -> QuerySet[Group]:
@@ -280,8 +279,6 @@ class PrivateTournament(BaseTournament):
     """
     A private Tournament without paid registration.
     """
-
-    objects: Manager[PrivateTournament]
 
     # No need to use a password field here, as it would add unnecessary complexity
     password = models.CharField(
@@ -329,8 +326,6 @@ class EventTournament(BaseTournament):
     """
     A Tournament happening during an event that Teams of players register for.
     """
-
-    objects: Manager[EventTournament]
 
     event = models.ForeignKey(
         "Event", verbose_name=_("Évènement"), on_delete=models.CASCADE

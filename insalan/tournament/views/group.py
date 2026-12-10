@@ -2,8 +2,8 @@ from typing import Any
 
 from django.utils.translation import gettext_lazy as _
 
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
-from drf_yasg import openapi  # type: ignore[import]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
+from drf_yasg import openapi  # type: ignore[import-untyped]
 
 from rest_framework import generics, permissions, status
 from rest_framework.request import Request
@@ -159,7 +159,7 @@ class GroupsMatchsLaunch(generics.UpdateAPIView[Any]): # pylint: disable=unsubsc
 class GroupMatchPatch(generics.UpdateAPIView[GroupMatch]):  # pylint: disable=unsubscriptable-object
     queryset = GroupMatch.objects.all()
     permission_classes = [permissions.IsAdminUser]
-    serializer_class = serializers.GroupMatchSerializer
+    serializer_class = serializers.GroupMatchSerializer #type: ignore[assignment]
     lookup_url_kwarg = "match_id"
 
 
@@ -167,11 +167,11 @@ class GroupMatchScore(generics.UpdateAPIView[GroupMatch]):  # pylint: disable=un
     """Update score of a group match"""
 
     queryset = GroupMatch.objects.all().order_by("id")
-    serializer_class = serializers.GroupMatchSerializer
+    serializer_class = serializers.GroupMatchSerializer #type: ignore[assignment]
     permission_classes = [permissions.IsAuthenticated]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
@@ -256,12 +256,12 @@ class GroupMatchResult(generics.GenericAPIView[GroupMatch]):  # pylint: disable=
     """Process match result from external API callback (e.g., Riot Games)"""
 
     queryset = GroupMatch.objects.all().order_by("id")
-    serializer_class = serializers.GroupMatchSerializer
+    serializer_class = serializers.GroupMatchSerializer #type: ignore[assignment]
     permission_classes = [permissions.AllowAny]  # Allow external API callbacks
     lookup_url_kwarg = "match_id"
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             description=_("Payload from external API callback")

@@ -10,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from . import match
 
 if TYPE_CHECKING:
-    from django.db.models import Combinable
+    from django.db.models.expressions import Combinable
     from django_stubs_ext import ValuesQuerySet
 
     from .team import Team
@@ -53,7 +53,7 @@ class SwissRound(models.Model):
         ]
         constraints = [
             models.CheckConstraint(
-                check=~models.Q(min_score__isnull=True) ^ ~models.Q(round_count__isnull=True),
+                condition=~models.Q(min_score__isnull=True) | ~models.Q(round_count__isnull=True),
                 name="either_min-score_or_round-count",
                 violation_error_message="Soit le score minimal, \
                 soit le nombre de round doit être renseigné"
