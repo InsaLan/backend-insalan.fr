@@ -177,11 +177,63 @@ class LeagueOfLegendsNameValidator(NameValidator):
 
         return game_name + "#" + tag_line
 
+class AgeofEmpiresNameValidator(NameValidator):
+    """AgeofEmpiresNameValidator class"""
+    short = "AoE2"
+    name = _("Validation Age of Empires 2")
+
+    @staticmethod
+    def validate_name(name: str) -> dict[str, Any] | None:
+        """This method is used to validate the name of a AoE2 player."""
+        # pylint: disable-next=line-too-long
+        endpoint: str = f"https://aoe-api.worldsedgelink.com/community/leaderboard/getPersonalStat?title=age2&aliases=[{name}]"
+
+        data = {}
+
+        # Get the profile associated with the account
+        response = requests.get(
+            endpoint,
+            timeout=REQUESTS_TIMEOUT_SECONDS,
+        )
+        info = response.json()
+        if response.status_code != 200 or info["result"]["code"] != 0:
+            return None
+
+        data["profile_id"] = info["statGroups"][0]["members"][0]["profile_id"]
+
+        return data
+
+    @staticmethod
+    def update_name(name: str, data: dict[str, Any]) -> str:
+        """
+        This method is used to update the name of an AoE2 player based on the puuid
+        """
+        if "profile_id" not in data:
+            return name
+
+        profile_id = data["profile_id"]
+        # pylint: disable-next=line-too-long
+        endpoint: str = f"https://aoe-api.worldsedgelink.com/community/leaderboard/getPersonalStat?title=age2&profile_ids=[{profile_id}]"
+
+        response = requests.get(
+            endpoint,
+            timeout=REQUESTS_TIMEOUT_SECONDS,
+        )
+        info = response.json()
+        if response.status_code != 200 or info["result"]["code"] != 0:
+            return name
+
+        game_name = info["statGroups"][0]["members"][0]["alias"]
+        if not isinstance(game_name, str):
+            return name
+
+        return game_name
 
 validators: list[Type[NameValidator]] = [
     EmptyNameValidator,
     FaceItNameValidator,
     LeagueOfLegendsNameValidator,
+    AgeofEmpiresNameValidator
 ]
 
 
