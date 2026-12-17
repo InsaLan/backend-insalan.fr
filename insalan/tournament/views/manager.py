@@ -172,7 +172,9 @@ class ManagerRegistrationList(generics.ListCreateAPIView[Manager]):
                 }
             )
 
-        if not check_password(data["password"], Team.objects.get(pk=data["team"]).get_password()):
+        if not "password" in data or not check_password(
+            data["password"], Team.objects.get(pk=data["team"]
+            ).get_password()):
             return Response(
                 { "password": _("Mot de passe invalide.")},
                 status=status.HTTP_400_BAD_REQUEST

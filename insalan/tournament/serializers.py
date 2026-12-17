@@ -590,7 +590,7 @@ class EventTournamentSerializer(serializers.ModelSerializer[EventTournament]):
 
     teams = serializers.ListField(required=False, read_only=True, source="get_teams_id")
     validated_teams = serializers.IntegerField(read_only=True, source="get_validated_teams")
-    casters = CasterSerializer(many=True, source="get_casters")
+    casters = CasterSerializer(many=True, read_only=True, source="get_casters")
     groups = serializers.ListField(required=False, source="get_groups_id")
     brackets = serializers.ListField(required=False, source="get_brackets_id")
     swissRounds = serializers.ListField(required=False, source="get_swiss_rounds_id")
