@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import copy
 from typing import Any
+from django_stubs_ext import FieldOpts
 
 from django import forms
 from django.db.models.query import QuerySet
 from django.contrib import admin, messages
 from django.contrib.admin import SimpleListFilter
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
-from django.contrib.admin.sites import NotRegistered
+from django.contrib.admin.exceptions import NotRegistered
 from django.contrib.auth.models import Group, Permission
 from django.forms.renderers import BaseRenderer
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
@@ -27,7 +28,7 @@ from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationFo
 from insalan.mailer import MailManager
 from insalan.settings import EMAIL_AUTH
 from insalan.tournament.models import Player, Manager, Substitute
-from insalan.utils import FieldOpts, FieldSets
+from insalan.utils import FieldSets
 
 from .models import User
 
@@ -39,9 +40,9 @@ class EmailActivatedFilter(SimpleListFilter):
     title = 'Validation du Courriel' # or use _('country') for translated title
     parameter_name = 'permissions'
 
-    def lookups(self, request: HttpRequest, # type: ignore[override]
-        model_admin: ModelAdmin[User]) -> list[tuple[bool, str]]:
-        return [(True, 'Courriel validé'), (False, 'Courriel non validé')]
+    def lookups(self, request: HttpRequest,
+        model_admin: ModelAdmin[User]) -> list[tuple[str, str]]:
+        return [(str(True), 'Courriel validé'), (str(False), 'Courriel non validé')]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[User]) -> QuerySet[User]:
         if self.value():
@@ -148,7 +149,7 @@ class CustomUserAdmin(DjangoUserAdmin[User]):
     # add custom sort filter by has email activated in permission
     list_filter = (*DjangoUserAdmin.list_filter, EmailActivatedFilter)
 
-    def get_fieldsets(self, request: HttpRequest, obj: User | None = None # type: ignore[override]
+    def get_fieldsets(self, request: HttpRequest, obj: User | None = None
                       ) -> FieldSets:
         """Use special form during user creation."""
         if not obj:
@@ -160,11 +161,9 @@ class CustomUserAdmin(DjangoUserAdmin[User]):
                     lambda x: x != 'confirmation',
                     modified_fieldsets[2][1]['fields']
                 ))
-                assert isinstance(modified_fieldsets, FieldSets)
                 return modified_fieldsets
-            assert isinstance(self.fieldsets, FieldSets)
             return self.fieldsets
-        return super().get_fieldsets(request, obj) #type: ignore[return-value]
+        return super().get_fieldsets(request, obj)
 
     def get_number_of_registration(self, obj: User) -> int:
         return Player.objects.filter(user=obj).count() + \

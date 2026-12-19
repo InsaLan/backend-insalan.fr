@@ -31,6 +31,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.debug import sensitive_post_parameters
 from django.db.models import Q
 from unfold.admin import ModelAdmin # type: ignore
+from django_stubs_ext import FieldOpts
+
 
 from insalan.admin import ADMIN_ORDERING
 from insalan.mailer import MailManager
@@ -40,7 +42,7 @@ from insalan.tournament.manage import (
     create_empty_swiss_matchs,
     launch_match,
 )
-from insalan.utils import FieldOpts, FieldSets
+from insalan.utils import FieldSets
 
 from .models import (
     BestofType,
