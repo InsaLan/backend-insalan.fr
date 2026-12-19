@@ -64,7 +64,7 @@ class Content(models.Model):
     """
 
     name = models.CharField(
-        max_length=100, verbose_name=_("Nom du contenu")
+        max_length=100, unique=True, verbose_name=_("Nom du contenu")
     )
     content = models.TextField(
         verbose_name=_("Contenu"), validators=[constant_definition_validator]
