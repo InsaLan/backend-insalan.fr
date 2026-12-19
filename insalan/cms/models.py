@@ -9,15 +9,9 @@ The models include:
 import re
 
 from django.db import models
-from django.db.models.enums import TextChoices
 from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
-
-class AvailableLang(TextChoices): # pylint: disable=too-many-ancestors
-    """Enum with all available languages"""
-    FR = "fr"
-    EN = "en"
 
 def constant_definition_validator(content: str) -> None:
     """
@@ -72,12 +66,6 @@ class Content(models.Model):
     name = models.CharField(
         max_length=100, verbose_name=_("Nom du contenu")
     )
-    lang = models.CharField(
-        choices=AvailableLang.choices,
-        max_length=7,
-        default="fr",
-        verbose_name=_("Langue du contenu")
-    )
     content = models.TextField(
         verbose_name=_("Contenu"), validators=[constant_definition_validator]
     )
@@ -86,7 +74,6 @@ class Content(models.Model):
         """
         Meta class for the Content model.
         """
-        unique_together = ("name", "lang")
         verbose_name = _("Contenu")
         verbose_name_plural = _("Contenus")
 
@@ -109,19 +96,12 @@ class Constant(models.Model):
             )
         ]
     )
-    lang = models.CharField(
-        choices=AvailableLang.choices,
-        max_length=7,
-        default="fr",
-        verbose_name=_("Langue de la constante")
-    )
     value = models.CharField(max_length=200, verbose_name=_("Valeur de la constante"))
 
     class Meta:
         """
         Meta class for the Constant model.
         """
-        unique_together = ("name", "lang")
         verbose_name = _("Constante")
         verbose_name_plural = _("Constantes")
 
