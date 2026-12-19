@@ -9,8 +9,8 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.authentication import SessionAuthentication
 
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
-from drf_yasg import openapi  # type: ignore[import]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
+from drf_yasg import openapi  # type: ignore[import-untyped]
 
 from insalan.tickets.models import Ticket
 from insalan.user.models import User
@@ -61,8 +61,7 @@ class TournamentList(generics.ListCreateAPIView[EventTournament]):
     permission_classes = [permissions.IsAdminUser | ReadOnly]
 
     # The decorator is missing types stubs.
-    # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             201: serializer_class,
             400: openapi.Schema(
@@ -99,7 +98,7 @@ class TournamentDetails(generics.RetrieveUpdateDestroyAPIView[EventTournament]):
     permission_classes = [permissions.IsAdminUser | ReadOnly]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializer_class,
             404: openapi.Schema(
@@ -118,7 +117,7 @@ class TournamentDetails(generics.RetrieveUpdateDestroyAPIView[EventTournament]):
         return super().get(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializer_class,
             400: openapi.Schema(
@@ -155,7 +154,7 @@ class TournamentDetails(generics.RetrieveUpdateDestroyAPIView[EventTournament]):
         return super().patch(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             204: openapi.Schema(
                 type=openapi.TYPE_OBJECT,
@@ -191,7 +190,7 @@ class TournamentDetails(generics.RetrieveUpdateDestroyAPIView[EventTournament]):
         return super().delete(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializer_class,
             400: openapi.Schema(
@@ -300,7 +299,7 @@ class TournamentMe(generics.RetrieveAPIView[Any]):  # pylint: disable=unsubscrip
     pagination_class = None
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: openapi.Schema(
                 type=openapi.TYPE_OBJECT,
@@ -617,7 +616,7 @@ class TournamentResult(generics.GenericAPIView[EventTournament]):  # pylint: dis
     permission_classes = [permissions.AllowAny]  # Allow external API callbacks
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             description=_("Payload from external API callback")

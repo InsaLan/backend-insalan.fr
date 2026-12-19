@@ -10,8 +10,8 @@ from typing import Any
 
 from django.utils.translation import gettext_lazy as _
 
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
-from drf_yasg import openapi  # type: ignore[import]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
+from drf_yasg import openapi  # type: ignore[import-untyped]
 
 from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
@@ -43,7 +43,7 @@ class LangateUserView(CreateAPIView[Any]):
     serializer_class = ReplySerializer
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={

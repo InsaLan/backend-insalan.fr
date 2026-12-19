@@ -21,8 +21,8 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
-from drf_yasg import openapi  # type: ignore[import]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
+from drf_yasg import openapi  # type: ignore[import-untyped]
 
 from insalan.user.serializers import (
     GroupSerializer,
@@ -83,7 +83,7 @@ class UserMe(generics.RetrieveAPIView[User]):  # pylint: disable=unsubscriptable
         return Response(user)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
@@ -276,7 +276,7 @@ class EmailConfirmView(APIView):
     authentication_classes = [SessionAuthentication]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: openapi.Schema(
                 type=openapi.TYPE_OBJECT,
@@ -338,7 +338,7 @@ class AskForPasswordReset(APIView):
     authentication_classes = [SessionAuthentication]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
@@ -385,7 +385,7 @@ class ResetPassword(APIView):
     authentication_classes = [SessionAuthentication]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
@@ -490,7 +490,7 @@ class ResendEmailConfirmView(APIView):
     authentication_classes = [SessionAuthentication]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
@@ -574,7 +574,7 @@ class UserLogin(APIView):
     authentication_classes = [SessionAuthentication]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={

@@ -2,6 +2,7 @@
 
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
 from django.db.utils import IntegrityError
 from django.contrib.auth.hashers import make_password
@@ -161,7 +162,7 @@ class TournamentFullDerefEndpoint(APITestCase):
 
     def test_not_found(self) -> None:
         """Test what happens on a tournament not found"""
-        candidates = EventTournament.objects.all().values_list("id", flat=True)
+        candidates = list(EventTournament.objects.all().values_list("id", flat=True))
         if len(candidates) == 0:
             candidates = [1]
         not_used = max(candidates) + 1
@@ -242,6 +243,27 @@ class TournamentFullDerefEndpoint(APITestCase):
         assert tourneyobj_one.manager_online_product is not None
         assert tourneyobj_one.player_online_product is not None
         assert tourneyobj_one.substitute_online_product is not None
+
+        teams_model: list[dict[str, Any]] = [
+            {
+                "id": team_one.id,
+                "name": "Team One",
+                "players": [
+                    {"name_in_game": "playerone", "payment_status": None},
+                    {"name_in_game": "playertwo", "payment_status": None},
+                ],
+                "managers": [
+                    "test_user_three",
+                ],
+                "substitutes": [
+                    {"name_in_game": "substitute", "payment_status": None},
+                ],
+                "captain": first.name_in_game,
+                "validated": team_one.validated,
+                "seat_slot": None,
+                "is_waiting_for_threshold": False,
+            }
+        ]
         model = {
             "id": tourneyobj_one.id,
             "event": {
@@ -297,26 +319,7 @@ class TournamentFullDerefEndpoint(APITestCase):
             "player_online_product": tourneyobj_one.player_online_product.id,
             "manager_online_product": tourneyobj_one.manager_online_product.id,
             "substitute_online_product": tourneyobj_one.substitute_online_product.id,
-            "teams": [
-                {
-                    "id": team_one.id,
-                    "name": "Team One",
-                    "players": [
-                        {"name_in_game": "playerone", "payment_status": None},
-                        {"name_in_game": "playertwo", "payment_status": None},
-                    ],
-                    "managers": [
-                        "test_user_three",
-                    ],
-                    "substitutes": [
-                        {"name_in_game": "substitute", "payment_status": None},
-                    ],
-                    "captain": first.name_in_game,
-                    "validated": team_one.validated,
-                    "seat_slot": None,
-                    "is_waiting_for_threshold": False,
-                }
-            ],
+            "teams": teams_model,
             "logo": None,
             "validated_teams": 0,
             "description": "",
@@ -364,13 +367,15 @@ class TournamentFullDerefEndpoint(APITestCase):
         )
         self.assertEqual(request.status_code, 200)
 
-        model["teams"][0]["players"][0]["payment_status"] = PaymentStatus.NOT_PAID
-        model["teams"][0]["players"][1]["payment_status"] = PaymentStatus.NOT_PAID
-        model["teams"][0]["substitutes"][0]["payment_status"] = PaymentStatus.NOT_PAID
+        assert isinstance(teams_model[0]["players"], list)
+        assert isinstance(teams_model[0]["players"][0], dict)
+        teams_model[0]["players"][0]["payment_status"] = PaymentStatus.NOT_PAID
+        teams_model[0]["players"][1]["payment_status"] = PaymentStatus.NOT_PAID
+        teams_model[0]["substitutes"][0]["payment_status"] = PaymentStatus.NOT_PAID
 
-        model["teams"][0]["players"][0]["id"] = first.id
-        model["teams"][0]["players"][1]["id"] = second.id
-        model["teams"][0]["substitutes"][0]["id"] = sub.id
+        teams_model[0]["players"][0]["id"] = first.id
+        teams_model[0]["players"][1]["id"] = second.id
+        teams_model[0]["substitutes"][0]["id"] = sub.id
 
         self.assertEqual(request.data["teams"], model["teams"])
         self.assertEqual(request.data, model)
@@ -401,7 +406,7 @@ class TournamentFullDerefEndpoint(APITestCase):
         )
         self.assertEqual(request.status_code, 200)
 
-        model["teams"][0]["seed"] = 0
+        teams_model[0]["seed"] = 0
 
         self.assertEqual(request.data["teams"], model["teams"])
         self.assertEqual(request.data, model)

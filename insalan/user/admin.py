@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import copy
 from typing import Any
+from django_stubs_ext import FieldOpts
 
 from django import forms
 from django.db.models.query import QuerySet
 from django.contrib import admin, messages
 from django.contrib.admin import SimpleListFilter
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
-from django.contrib.admin.sites import NotRegistered
+from django.contrib.admin.exceptions import NotRegistered
 from django.contrib.auth.models import Group, Permission
 from django.forms.renderers import BaseRenderer
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
@@ -27,7 +28,7 @@ from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationFo
 from insalan.mailer import MailManager
 from insalan.settings import EMAIL_AUTH
 from insalan.tournament.models import Player, Manager, Substitute
-from insalan.utils import FieldOpts, FieldSets
+from insalan.utils import FieldSets
 
 from .models import User
 
@@ -39,9 +40,9 @@ class EmailActivatedFilter(SimpleListFilter):
     title = 'Validation du Courriel' # or use _('country') for translated title
     parameter_name = 'permissions'
 
-    def lookups(self, request: HttpRequest, model_admin: ModelAdmin[User]
-                ) -> list[tuple[bool, str]]:
-        return [(True, 'Courriel validé'), (False, 'Courriel non validé')]
+    def lookups(self, request: HttpRequest,
+        model_admin: ModelAdmin[User]) -> list[tuple[str, str]]:
+        return [(str(True), 'Courriel validé'), (str(False), 'Courriel non validé')]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[User]) -> QuerySet[User]:
         if self.value():
@@ -79,7 +80,7 @@ class Button(forms.Field):
         super().__init__(*args, **kwargs)
 
 
-class UserForm(UserChangeForm):  # type: ignore
+class UserForm(UserChangeForm):  # type: ignore # pylint: disable=too-many-ancestors
     """
     Custom form for the User model
     """
@@ -92,7 +93,7 @@ class UserForm(UserChangeForm):  # type: ignore
         model = User
         fields = "__all__"
 
-class CustomUserAdmin(DjangoUserAdmin):
+class CustomUserAdmin(DjangoUserAdmin[User]):
     """
     Custom admin panel for the User model
     """
@@ -223,7 +224,7 @@ class CustomUserAdmin(DjangoUserAdmin):
         )
 
 @admin.register(User) # Register with Unfold fields for the theme
-class UserAdmin(CustomUserAdmin, ModelAdmin): # type: ignore
+class UserAdmin(CustomUserAdmin, ModelAdmin): # type: ignore # pylint: disable=too-many-ancestors
     # Forms loaded from `unfold.forms`
     add_form = UserCreationForm
     change_password_form = AdminPasswordChangeForm

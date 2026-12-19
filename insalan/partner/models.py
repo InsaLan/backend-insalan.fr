@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from insalan.components.image_field import ImageField
 
 class Partner(models.Model):
-    class PartnerType(models.TextChoices):
+    class PartnerType(models.TextChoices): # pylint: disable=too-many-ancestors
         """There are two types of sponsors"""
 
         PARTNER = "PA", _("Partenaire")

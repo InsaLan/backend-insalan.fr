@@ -8,7 +8,7 @@ The models include:
 
 import re
 
-from djongo import models  # type: ignore[import]
+from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
@@ -58,8 +58,7 @@ def constant_definition_validator(content: str) -> None:
         )
 
 
-# Ignore type error because djongo doesn't have types stubs.
-class Content(models.Model):  # type: ignore[misc]
+class Content(models.Model):
     """
     Represents markdown content to be placed on website pages.
     """
@@ -82,8 +81,7 @@ class Content(models.Model):  # type: ignore[misc]
         return f"[Content] {self.name}"
 
 
-# Ignore type error because djongo doesn't have types stubs.
-class Constant(models.Model):  # type: ignore[misc]
+class Constant(models.Model):
     """
     Stores the constant values on the InsaLan website (e.g: date, staff, prices..).
     """
@@ -112,8 +110,7 @@ class Constant(models.Model):  # type: ignore[misc]
         return f"[Constant] {self.name}"
 
 
-# Ignore type error because djongo doesn't have types stubs.
-class File(models.Model):  # type: ignore[misc]
+class File(models.Model):
     """
     Represents a file to be placed on website pages.
     """

@@ -70,7 +70,7 @@ class LangateReply:
     can mirror the one found on the website.
     """
 
-    class RegistrationStatus(TextChoices):
+    class RegistrationStatus(TextChoices): # pylint: disable=too-many-ancestors
         """
         All possible "err" labels for langate reply information.
         """

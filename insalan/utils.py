@@ -1,13 +1,8 @@
-from collections.abc import Sequence
-from typing import Required, TypeAlias, TypedDict
+from typing import TypeAlias
 
-from django_stubs_ext import StrOrPromise
+from django_stubs_ext import StrOrPromise, FieldOpts
 
 
-class FieldOpts(TypedDict, total=False):
-    fields: Required[Sequence[str | Sequence[str]]]
-    classes: Sequence[str]
-    description: StrOrPromise
 
 
 FieldSets: TypeAlias = list[tuple[StrOrPromise | None, FieldOpts]] | tuple[

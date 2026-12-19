@@ -1,6 +1,6 @@
 """Data Serializers for the InsaLan User module"""
 
-from typing import Any, cast
+from typing import Any
 
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import Group, Permission
@@ -117,10 +117,10 @@ class UserLoginSerializer(serializers.Serializer[User]):
         if user is not None:
             if not user.is_active:
                 raise serializers.ValidationError(_("Compte supprimé"))
-        return cast(User | None, user)
+        return user
 
 
-class PermissionSerializer(serializers.HyperlinkedModelSerializer):
+class PermissionSerializer(serializers.HyperlinkedModelSerializer[Permission]):
     """Serializer for a django Permission"""
 
     class Meta:
@@ -130,7 +130,7 @@ class PermissionSerializer(serializers.HyperlinkedModelSerializer):
         exclude = ("content_type",)
 
 
-class GroupSerializer(serializers.HyperlinkedModelSerializer):
+class GroupSerializer(serializers.HyperlinkedModelSerializer[Group]):
     """Serializer for a django Group (used with Permissions)"""
 
     class Meta:

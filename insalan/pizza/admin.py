@@ -55,7 +55,7 @@ class OrderAdmin(ModelAdmin):  # type: ignore
             # Get the label of the payment method from the choices
             for choice in PaymentMethod.choices:
                 if choice[0] == payment_method:
-                    payment_method = choice[1]
+                    payment_method = str(choice[1])
                     break
             for pizza_order in order.pizzaorder_set.all():
                 # pylint: disable-next=line-too-long

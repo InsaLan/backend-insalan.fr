@@ -11,7 +11,7 @@ from django.utils.translation import gettext_lazy as _
 from insalan.tournament.models import Event
 
 
-class TransportationMethod(TextChoices):
+class TransportationMethod(TextChoices): # pylint: disable=too-many-ancestors
     """Enum with all transportation method used by """
 
     BIKE = "BIKE", _("Vélo")

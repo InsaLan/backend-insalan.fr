@@ -3,7 +3,7 @@ This module contains the admin configuration for the ecological statistics app.
 """
 
 from django.contrib import admin
-from unfold.admin import ModelAdmin  # type: ignore[import]
+from unfold.admin import ModelAdmin  # type: ignore[import-untyped]
 
 from .models import TravelData
 

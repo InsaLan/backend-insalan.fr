@@ -16,13 +16,13 @@ if TYPE_CHECKING:
     from .team import Team
 
 
-class BracketType(models.TextChoices):
+class BracketType(models.TextChoices): # pylint: disable=too-many-ancestors
     """Information about the type of a bracket, single or double elimination"""
 
     SINGLE = "SINGLE", _("Simple élimination")
     DOUBLE = "DOUBLE", _("Double élimination")
 
-class BracketSet(models.TextChoices):
+class BracketSet(models.TextChoices): # pylint: disable=too-many-ancestors
     """Information on the bracket set, winner or looser"""
 
     WINNER = "WINNER", _("Gagnant")

@@ -6,10 +6,6 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Model
 from PIL import Image
-# TODO: remove pillow-avif-plugin from dependecies when updating pillow to 11.3.0
-# https://github.com/python-pillow/Pillow/pull/5201#issuecomment-3023668716
-import pillow_avif  # type: ignore[import]
-
 
 class ImageField(models.ImageField):
     """

@@ -19,7 +19,7 @@ from .game_processor import (
 from .tournament import BaseTournament
 
 if TYPE_CHECKING:
-    from django.db.models.manager import RelatedManager
+    from django.db.models.manager import RelatedManager # type: ignore[attr-defined]
 
 
 class Game(models.Model):

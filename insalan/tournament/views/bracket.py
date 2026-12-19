@@ -3,8 +3,8 @@ from typing import Any, cast
 from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import PermissionDenied
 
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
-from drf_yasg import openapi  # type: ignore[import]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
+from drf_yasg import openapi  # type: ignore[import-untyped]
 
 from rest_framework import generics, permissions, status
 from rest_framework.request import Request
@@ -55,7 +55,7 @@ class BracketDetails(generics.RetrieveUpdateDestroyAPIView[Bracket]):
 class BracketMatchPatch(generics.UpdateAPIView[KnockoutMatch]):
     queryset = KnockoutMatch.objects.all()
     permission_classes = [permissions.IsAdminUser]
-    serializer_class = serializers.KnockoutMatchSerializer
+    serializer_class = serializers.KnockoutMatchSerializer #type: ignore[assignment]
     lookup_url_kwarg = "match_id"
 
     def patch(self, request: Request, *args: Any, **kwargs: Any) -> Response:
@@ -99,11 +99,11 @@ class BracketMatchScore(generics.GenericAPIView[KnockoutMatch]):
     """Update score of a bracket match"""
 
     queryset = KnockoutMatch.objects.all().order_by("id")
-    serializer_class = serializers.KnockoutMatchSerializer
+    serializer_class = serializers.KnockoutMatchSerializer #type: ignore[assignment]
     permission_classes = [permissions.IsAuthenticated]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
@@ -191,12 +191,12 @@ class BracketMatchResult(generics.GenericAPIView[KnockoutMatch]):  # pylint: dis
     """Process match result from external API callback (e.g., Riot Games)"""
 
     queryset = KnockoutMatch.objects.all().order_by("id")
-    serializer_class = serializers.KnockoutMatchSerializer
+    serializer_class = serializers.KnockoutMatchSerializer #type: ignore[assignment]
     permission_classes = [permissions.AllowAny]  # Allow external API callbacks
     lookup_url_kwarg = "match_id"
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             description=_("Payload from external API callback")

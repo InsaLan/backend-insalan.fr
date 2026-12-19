@@ -2,8 +2,8 @@ from typing import Any
 
 from django.utils.translation import gettext_lazy as _
 
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
-from drf_yasg import openapi  # type: ignore[import]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
+from drf_yasg import openapi  # type: ignore[import-untyped]
 
 from rest_framework import generics, permissions
 from rest_framework.request import Request
@@ -27,7 +27,7 @@ class GameList(generics.ListCreateAPIView[Game]):  # pylint: disable=unsubscript
     permission_classes = [permissions.IsAdminUser | ReadOnly]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             201: serializer_class,
             400: openapi.Schema(
@@ -64,7 +64,7 @@ class GameDetails(generics.RetrieveUpdateDestroyAPIView[Game]):
     permission_classes = [permissions.IsAdminUser | ReadOnly]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             200: serializer_class,
             400: openapi.Schema(
@@ -101,7 +101,7 @@ class GameDetails(generics.RetrieveUpdateDestroyAPIView[Game]):
         return super().put(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         responses={
             204: openapi.Schema(
                 type=openapi.TYPE_OBJECT,
@@ -137,7 +137,7 @@ class GameDetails(generics.RetrieveUpdateDestroyAPIView[Game]):
         return super().delete(request, *args, **kwargs)
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
@@ -199,7 +199,7 @@ class GameProcessorParameters(generics.GenericAPIView[Game]):  # pylint: disable
     permission_classes = [permissions.IsAdminUser | ReadOnly]
 
     # The decorator is missing types stubs.
-    @swagger_auto_schema(  # type: ignore[misc]
+    @swagger_auto_schema(  # type: ignore[untyped-decorator]
         manual_parameters=[
             openapi.Parameter(
                 "processor",

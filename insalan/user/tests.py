@@ -316,7 +316,7 @@ class UserEndToEndTestCase(TestCase):
         self.assertFalse(User.objects.get(username=data["username"]).is_email_active())
         match = re.match(
             ".*https?://[^ ]*/(?P<user_pk>[^ /]*)/(?P<token>[^ /]*)/",
-            mail.outbox[0].body,
+            str(mail.outbox[0].body),
         )
         assert match is not None
 
@@ -347,7 +347,7 @@ class UserEndToEndTestCase(TestCase):
         self.assertEqual(request.status_code, 201)
         match = re.match(
             ".*https?://[^ ]*/(?P<user_pk>[^ /]*)/(?P<token>[^ /]*)/",
-            mail.outbox[0].body,
+            str(mail.outbox[0].body),
         )
         assert match is not None
 
@@ -376,7 +376,7 @@ class UserEndToEndTestCase(TestCase):
         self.client.post("/v1/user/register/", data, format="json")
         match = re.match(
             ".*https?://[^ ]*/(?P<username>[^ /]*)/(?P<token>[^ /]*)/",
-            mail.outbox[0].body,
+            str(mail.outbox[0].body),
         )
         assert match is not None
 
@@ -560,7 +560,7 @@ class UserEndToEndTestCase(TestCase):
         match = re.search(
             # "https?://[^ ]*/password-reset/ask[^ ]*",
             ".*https?://[^ ]*/(?P<user_pk>[^ &]*)/(?P<token>[^ /]*)/",
-            mail.outbox[0].body,
+            str(mail.outbox[0].body),
         )
         assert match is not None
 
@@ -609,7 +609,7 @@ class UserEndToEndTestCase(TestCase):
         match = re.search(
             # "https?://[^ ]*/password-reset/ask[^ ]*",
             ".*https?://[^ ]*/(?P<user_pk>[^ &]*)/(?P<token>[^ /]*)/",
-            mail.outbox[0].body,
+            str(mail.outbox[0].body),
         )
         assert match is not None
 
@@ -652,7 +652,7 @@ class UserEndToEndTestCase(TestCase):
 
         match = re.search(
             ".*https?://[^ ]*/(?P<user_pk>[^ &]*)/(?P<token>[^ /]*)/",
-            mail.outbox[0].body,
+            str(mail.outbox[0].body),
         )
         assert match is not None
 

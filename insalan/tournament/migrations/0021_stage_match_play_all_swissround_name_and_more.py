@@ -56,7 +56,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='swissround',
-            constraint=models.CheckConstraint(check=models.Q(models.Q(('min_score__isnull', True), _negated=True), models.Q(('round_count__isnull', True), _negated=True), _connector='XOR'), name='either_min-score_or_round-count', violation_error_message='Soit le score minimal,                 soit le nombre de round doit être renseigné'),
+            constraint=models.CheckConstraint(condition=models.Q(models.Q(('min_score__isnull', True), _negated=True), models.Q(('round_count__isnull', True), _negated=True), _connector='XOR'), name='either_min-score_or_round-count', violation_error_message='Soit le score minimal,                 soit le nombre de round doit être renseigné'),
         ),
         migrations.AddField(
             model_name='stage',

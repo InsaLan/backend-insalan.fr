@@ -14,8 +14,8 @@ from django.urls import reverse
 from qrcode import make
 from qrcode.image.svg import SvgImage
 
-from drf_yasg import openapi  # type: ignore[import]
-from drf_yasg.utils import swagger_auto_schema  # type: ignore[import]
+from drf_yasg import openapi  # type: ignore[import-untyped]
+from drf_yasg.utils import swagger_auto_schema  # type: ignore[import-untyped]
 
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
@@ -29,7 +29,7 @@ from insalan.settings import EMAIL_AUTH
 from .models import Ticket, TicketManager
 
 # The decorator is missing types stubs.
-@swagger_auto_schema(  # type: ignore[misc]
+@swagger_auto_schema(  # type: ignore[untyped-decorator]
     method='get',
     responses={
         200: openapi.Schema(
@@ -137,7 +137,7 @@ def get(request: HttpRequest, user_id: str, token: str) -> JsonResponse:
 
 
 # The decorator is missing types stubs.
-@swagger_auto_schema(  # type: ignore[misc]
+@swagger_auto_schema(  # type: ignore[untyped-decorator]
     method='get',
     responses={
         200: openapi.Schema(
@@ -198,7 +198,7 @@ def scan(request: HttpRequest, token: str) -> JsonResponse:
 
 
 # The decorator is missing types stubs.
-@swagger_auto_schema(  # type: ignore[misc]
+@swagger_auto_schema(  # type: ignore[untyped-decorator]
     method='get',
     responses={
         200: openapi.Schema(
@@ -248,7 +248,7 @@ def qrcode(request: HttpRequest, token: str) -> HttpResponse:
     )
     ticket_qrcode = make(
         url,
-        image_factory=SvgImage,  # type: ignore[type-abstract]
+        image_factory=SvgImage,
     )
     buffer = io.BytesIO()
     ticket_qrcode.save(buffer)
@@ -256,7 +256,7 @@ def qrcode(request: HttpRequest, token: str) -> HttpResponse:
     return HttpResponse(buffer.getvalue().decode(), content_type="image/svg+xml")
 
 # The decorator is missing types stubs.
-@swagger_auto_schema(  # type: ignore[misc]
+@swagger_auto_schema(  # type: ignore[untyped-decorator]
     method='get',
     responses={
         200: openapi.Schema(
@@ -314,7 +314,7 @@ def generate_pdf(request: HttpRequest, token: str) -> HttpResponse:
     return HttpResponse(pdf, content_type='application/pdf')
 
 # The decorator is missing types stubs.
-@swagger_auto_schema(  # type: ignore[misc]
+@swagger_auto_schema(  # type: ignore[untyped-decorator]
     method='post',
     request_body=openapi.Schema(
         type=openapi.TYPE_OBJECT,
@@ -385,6 +385,7 @@ def pay(request: Request) -> JsonResponse:
                                 status=status.HTTP_400_BAD_REQUEST)
         player.payment_status = PaymentStatus.PAID
         player.save()
+        assert isinstance(player.team.tournament, EventTournament)
         ticket = Ticket.objects.create(
             user=player.user,
             tournament=player.team.tournament,
@@ -406,6 +407,7 @@ def pay(request: Request) -> JsonResponse:
                                 status=status.HTTP_400_BAD_REQUEST)
         substitute.payment_status = PaymentStatus.PAID
         substitute.save()
+        assert isinstance(substitute.team.tournament, EventTournament)
         ticket = Ticket.objects.create(
             user=substitute.user,
             tournament=substitute.team.tournament,
@@ -427,6 +429,7 @@ def pay(request: Request) -> JsonResponse:
                                 status=status.HTTP_400_BAD_REQUEST)
         manager.payment_status = PaymentStatus.PAID
         manager.save()
+        assert isinstance(manager.team.tournament, EventTournament)
         ticket = Ticket.objects.create(
             user=manager.user,
             tournament=manager.team.tournament,
@@ -441,7 +444,7 @@ def pay(request: Request) -> JsonResponse:
 
 
 # The decorator is missing types stubs.
-@swagger_auto_schema(  # type: ignore[misc]
+@swagger_auto_schema(  # type: ignore[untyped-decorator]
     method='get',
     responses={
         200: openapi.Schema(

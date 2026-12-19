@@ -121,7 +121,7 @@ class Team(models.Model):
         """
         Retrieve all the players in the database for that team.
         """
-        return player.Player.objects.filter(team=self)
+        return player.Player.objects.filter(team__pk=self.pk)
 
     def get_players_id(self) -> ValuesQuerySet[Player, int]:
         """

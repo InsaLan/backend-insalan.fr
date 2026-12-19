@@ -31,7 +31,7 @@ class PizzaSerializer(serializers.ModelSerializer[Pizza]):
 class PizzaIdSerializer(serializers.Serializer[Pizza]):
     """Serializer to verify a list of pizza IDs"""
 
-    def to_representation(self, instance: Pizza) -> int:
+    def to_representation(self, instance: Pizza) -> int: # type: ignore[override]
         """Turn a Django object into a serialized representation"""
         return instance.id
 
@@ -112,7 +112,7 @@ class OrderIdSerializer(serializers.ModelSerializer[Order]):
         model = Order
         fields = ("id", )
 
-    def to_representation(self, instance: Order) -> int:
+    def to_representation(self, instance: Order) -> int: # type: ignore[override]
         """Turn a Django object into a serialized representation"""
         return instance.id
 
@@ -136,7 +136,7 @@ class TimeSlotIdSerializer(serializers.ModelSerializer[TimeSlot]):
         model = TimeSlot
         fields = ("id", )
 
-    def to_representation(self, instance: TimeSlot) -> int:
+    def to_representation(self, instance: TimeSlot) -> int: # type: ignore[override]
         """Turn a Django object into a serialized representation"""
         return instance.id
 

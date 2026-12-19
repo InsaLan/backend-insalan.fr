@@ -15,7 +15,7 @@ class SeatSlot(models.Model):
         verbose_name=_("Tournoi"),
     )
 
-    seats = models.ManyToManyField(
+    seats = models.ManyToManyField( # type: ignore[var-annotated]
         "Seat",
         verbose_name=_("Place"),
     )
