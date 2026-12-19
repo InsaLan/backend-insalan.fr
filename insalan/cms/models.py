@@ -88,6 +88,7 @@ class Constant(models.Model):
 
     name = models.CharField(
         max_length=100,
+        unique=True,
         verbose_name=_("Nom de la constante"),
         validators=[
             RegexValidator(
